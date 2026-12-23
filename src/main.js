@@ -1,0 +1,61 @@
+import { ACESFilmicToneMapping, HalfFloatType, MathUtils, PerspectiveCamera, Scene, WebGLRenderer } from 'three'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import './style.css'
+import { params } from './params.js'
+import { createScene } from './scene.js'
+
+const canvas = document.querySelector('#scene')
+const renderer = new WebGLRenderer({ canvas, antialias: true, outputBufferType: HalfFloatType })
+renderer.toneMapping = ACESFilmicToneMapping
+
+const scene = new Scene()
+const camera = new PerspectiveCamera(params.fov, 1, 0.1, 50)
+const elevation = MathUtils.degToRad(params.startElevationDeg)
+camera.position.set(0, params.targetY + params.startDistance * Math.sin(elevation), params.startDistance * Math.cos(elevation))
+
+const controls = new OrbitControls(camera, canvas)
+controls.target.set(0, params.targetY, 0)
+controls.enableDamping = true
+controls.dampingFactor = params.damping
+controls.enablePan = false
+controls.minPolarAngle = MathUtils.degToRad(params.minPolarDeg)
+controls.maxPolarAngle = MathUtils.degToRad(params.maxPolarDeg)
+controls.minDistance = params.minDistance
+controls.maxDistance = params.maxDistance
+
+const ctx = { renderer, scene, camera, controls, params }
+const world = (ctx.world = createScene(ctx))
+
+const clock = { time: 0, last: 0 } // time: 화면 움직임용 누적 시간(초)
+const readout = { power: 0, drawMs: 0 }
+
+// resize 이벤트로는 배율만 바뀌는 경우(다른 모니터로 옮기기)를 놓친다
+const view = { w: 0, h: 0, ratio: 0 }
+function resizeIfNeeded() {
+  const w = innerWidth
+  const h = innerHeight
+  const ratio = Math.min(devicePixelRatio, params.maxPixelRatio)
+  if (w === view.w && h === view.h && ratio === view.ratio) return
+  Object.assign(view, { w, h, ratio })
+  renderer.setPixelRatio(ratio)
+  renderer.setSize(w, h)
+  camera.aspect = w / h
+  camera.updateProjectionMatrix()
+}
+
+function tick(dtReal) {
+  resizeIfNeeded()
+  const dt = Math.min(dtReal, params.maxVisualDt)
+  clock.time += dt
+  controls.update()
+  renderer.toneMappingExposure = params.exposure
+  renderer.render(scene, camera)
+}
+
+renderer.setAnimationLoop((ms) => {
+  const dtReal = clock.last ? (ms - clock.last) / 1000 : 0
+  clock.last = ms
+  tick(dtReal)
+})
+
+if (import.meta.env.DEV) window.__bonfire = { params, clock, readout, renderer, scene, camera, controls, world, step: tick }
