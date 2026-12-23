@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import './style.css'
 import { params } from './params.js'
 import { createScene } from './scene.js'
+import { advance, createFire, flameOf, flameShape } from './firepower.js'
 
 const canvas = document.querySelector('#scene')
 const renderer = new WebGLRenderer({ canvas, antialias: true, outputBufferType: HalfFloatType })
@@ -23,11 +24,13 @@ controls.maxPolarAngle = MathUtils.degToRad(params.maxPolarDeg)
 controls.minDistance = params.minDistance
 controls.maxDistance = params.maxDistance
 
-const ctx = { renderer, scene, camera, controls, params }
+const fire = createFire(params)
+const ctx = { renderer, scene, camera, controls, params, fire }
 const world = (ctx.world = createScene(ctx))
 
 const clock = { time: 0, last: 0 } // time: 화면 움직임용 누적 시간(초)
 const readout = { power: 0, drawMs: 0 }
+let blow = 0 // 입김 세기 0~1
 
 // resize 이벤트로는 배율만 바뀌는 경우(다른 모니터로 옮기기)를 놓친다
 const view = { w: 0, h: 0, ratio: 0 }
@@ -47,6 +50,12 @@ function tick(dtReal) {
   resizeIfNeeded()
   const dt = Math.min(dtReal, params.maxVisualDt)
   clock.time += dt
+  const blowing = false
+  advance(fire, dtReal, params, blowing)
+  blow += ((blowing ? 1 : 0) - blow) * (1 - Math.exp(-dt / 0.25))
+  const flame = flameOf(fire, params)
+  const frame = { time: clock.time, dt, dtReal, flame, ...flameShape(flame, params), blow, params }
+  world.update(frame)
   controls.update()
   renderer.toneMappingExposure = params.exposure
   renderer.render(scene, camera)
@@ -58,4 +67,4 @@ renderer.setAnimationLoop((ms) => {
   tick(dtReal)
 })
 
-if (import.meta.env.DEV) window.__bonfire = { params, clock, readout, renderer, scene, camera, controls, world, step: tick }
+if (import.meta.env.DEV) window.__bonfire = { params, fire, clock, readout, renderer, scene, camera, controls, world, step: tick }
