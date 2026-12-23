@@ -6,6 +6,7 @@ import { createScene } from './scene.js'
 import { createNoiseTexture } from './noise.js'
 import { shared, updateShared } from './glsl.js'
 import { create as createParticles } from './flames/particles.js'
+import { create as createShaderFlame } from './flames/shader.js'
 import { advance, createFire, flameOf, flameShape } from './firepower.js'
 
 const canvas = document.querySelector('#scene')
@@ -31,7 +32,7 @@ const fire = createFire(params)
 shared.uNoise.value = createNoiseTexture()
 const ctx = { renderer, scene, camera, controls, params, fire, shared }
 const world = (ctx.world = createScene(ctx))
-const styles = { particles: createParticles(ctx) }
+const styles = { particles: createParticles(ctx), shader: createShaderFlame(ctx) }
 for (const name in styles) scene.add(styles[name].object)
 
 const clock = { time: 0, last: 0 } // time: 화면 움직임용 누적 시간(초)
