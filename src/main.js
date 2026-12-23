@@ -12,6 +12,7 @@ import { createSparks } from './sparks.js'
 import { createSound } from './sound.js'
 import { attachInput, createPressTracker } from './input.js'
 import { createLogs } from './logs.js'
+import { createNotes, wireNoteDialog } from './note.js'
 import { advance, createFire, flameOf, flameShape } from './firepower.js'
 
 const canvas = document.querySelector('#scene')
@@ -47,6 +48,8 @@ addEventListener('keydown', () => sound.start(), { once: true })
 
 const logs = createLogs(ctx)
 document.querySelector('#btn-log').addEventListener('click', () => logs.throwLog())
+const notes = createNotes(ctx)
+wireNoteDialog(params, (text) => notes.burn(text))
 
 const tracker = createPressTracker(params)
 attachInput(ctx, tracker)
@@ -83,6 +86,7 @@ function tick(dtReal) {
   world.update(frame)
   sparks.update(frame)
   logs.update(frame)
+  notes.update(frame)
   for (const name in styles) styles[name].object.visible = name === params.style && frame.opacity > 0
   const active = styles[params.style]
   active.update(frame)
@@ -100,4 +104,4 @@ renderer.setAnimationLoop((ms) => {
   tick(dtReal)
 })
 
-if (import.meta.env.DEV) window.__bonfire = { params, fire, clock, readout, renderer, scene, camera, controls, styles, world, sparks, sound, tracker, logs, step: tick }
+if (import.meta.env.DEV) window.__bonfire = { params, fire, clock, readout, renderer, scene, camera, controls, styles, world, sparks, sound, tracker, logs, notes, step: tick }

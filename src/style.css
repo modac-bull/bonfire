@@ -39,3 +39,35 @@ button {
 button:hover {
   background: rgba(40, 30, 24, 0.7);
 }
+
+#note-dialog {
+  width: min(420px, 86vw);
+  padding: 18px;
+  color: #e9dccb;
+  background: rgba(22, 18, 16, 0.92);
+  border: 1px solid rgba(233, 220, 203, 0.22);
+  border-radius: 14px;
+}
+
+#note-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.35);
+}
+
+#note-text {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  font: 16px/1.5 system-ui, sans-serif;
+  color: #2a2420;
+  background: #efe6d2;
+  border: 0;
+  border-radius: 8px;
+  resize: none;
+}
+
+.note-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}

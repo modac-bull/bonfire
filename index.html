@@ -10,7 +10,17 @@
     <canvas id="scene" aria-label="모닥불 장면"></canvas>
     <div id="actions">
       <button id="btn-log" type="button">장작 넣기</button>
+      <button id="btn-note" type="button">쪽지 쓰기</button>
     </div>
+    <dialog id="note-dialog">
+      <form id="note-form" method="dialog">
+        <textarea id="note-text" rows="8" autocomplete="off" spellcheck="false" aria-label="쪽지에 쓸 글"></textarea>
+        <div class="note-buttons">
+          <button id="note-cancel" type="button">취소</button>
+          <button id="note-burn" type="submit">태우기</button>
+        </div>
+      </form>
+    </dialog>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
