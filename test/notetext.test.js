@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { layoutNote } from '../src/notetext.js'
+import { layoutNote, NOTE_BOX } from '../src/notetext.js'
 
 const seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
 const count = (s) => [...seg.segment(s)].length
@@ -51,4 +51,11 @@ test('공백뿐인 글은 줄이 없다', () => {
 test('이모지는 한 글자로 센다', () => {
   const r = layoutNote('👨‍👩‍👧'.repeat(9), measure, box)
   assert.deepEqual(r.lines.map(count), [8, 1])
+})
+
+test('실제 종이 크기에서 스무 자짜리 열 줄을 빈 줄로 띄워 써도 마지막 줄이 남는다', () => {
+  const text = Array(10).fill('가'.repeat(20)).join('\n\n')
+  const r = layoutNote(text, measure, NOTE_BOX)
+  assert.equal(r.lines.length, 19)
+  assert.equal(r.lines.at(-1), '가'.repeat(20))
 })

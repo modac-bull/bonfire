@@ -1,12 +1,11 @@
 import { CanvasTexture, DoubleSide, Mesh, Object3D, PlaneGeometry, Quaternion, SRGBColorSpace, ShaderMaterial, Vector3 } from 'three'
 import { addFuel, noteBurnSec, noteFuel } from './firepower.js'
 import { COMMON_GLSL, FIRE_GLSL, shared } from './glsl.js'
-import { layoutNote } from './notetext.js'
+import { layoutNote, NOTE_BOX } from './notetext.js'
 
 const CANVAS_W = 512
 const CANVAS_H = 640
 const MARGIN = 48
-const BOX = { width: CANVAS_W - MARGIN * 2, height: CANVAS_H - MARGIN * 2, sizes: [56, 48, 40, 34, 28, 24, 20], lineHeight: 1.45 }
 const FONT = 'system-ui, sans-serif'
 
 const vertexShader = /* glsl */ `
@@ -47,7 +46,7 @@ function drawPaper(text) {
     g.font = `${size}px ${FONT}`
     return g.measureText(s).width
   }
-  const { fontSize, lineHeight, lines } = layoutNote(text, measure, BOX)
+  const { fontSize, lineHeight, lines } = layoutNote(text, measure, NOTE_BOX)
   g.font = `${fontSize}px ${FONT}`
   g.fillStyle = '#2a2420'
   g.textBaseline = 'top'

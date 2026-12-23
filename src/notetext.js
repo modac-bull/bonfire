@@ -33,3 +33,6 @@ export function layoutNote(text, measure, box) {
   fit.lines = fit.lines.slice(0, Math.floor(box.height / fit.lineHeight))
   return fit
 }
+
+// 쪽지 캔버스(512×640, 여백 48)의 글 상자
+export const NOTE_BOX = { width: 416, height: 544, sizes: [56, 48, 40, 34, 28, 24, 20, 16, 14, 12], lineHeight: 1.45 }
