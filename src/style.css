@@ -14,3 +14,28 @@ canvas {
 .ui-hidden .lil-gui.root {
   display: none;
 }
+
+#actions {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+}
+
+button {
+  font: inherit;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+  padding: 9px 16px;
+  color: #e9dccb;
+  background: rgba(20, 16, 14, 0.55);
+  border: 1px solid rgba(233, 220, 203, 0.22);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: rgba(40, 30, 24, 0.7);
+}
