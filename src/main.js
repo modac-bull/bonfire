@@ -9,6 +9,7 @@ import { create as createParticles } from './flames/particles.js'
 import { create as createShaderFlame } from './flames/shader.js'
 import { create as createVolume } from './flames/volume.js'
 import { createSparks } from './sparks.js'
+import { createSound } from './sound.js'
 import { advance, createFire, flameOf, flameShape } from './firepower.js'
 
 const canvas = document.querySelector('#scene')
@@ -38,6 +39,9 @@ const styles = { particles: createParticles(ctx), shader: createShaderFlame(ctx)
 for (const name in styles) scene.add(styles[name].object)
 const sparks = (ctx.sparks = createSparks(ctx))
 scene.add(sparks.object)
+const sound = (ctx.sound = createSound(params))
+addEventListener('pointerdown', () => sound.start(), { once: true })
+addEventListener('keydown', () => sound.start(), { once: true })
 
 const clock = { time: 0, last: 0 } // time: 화면 움직임용 누적 시간(초)
 const readout = { power: 0, drawMs: 0 }
@@ -72,6 +76,7 @@ function tick(dtReal) {
   for (const name in styles) styles[name].object.visible = name === params.style && frame.opacity > 0
   const active = styles[params.style]
   active.update(frame)
+  sound.update(frame)
   controls.update()
   renderer.toneMappingExposure = params.exposure
   if (active.object.visible) active.prepass?.(renderer, scene, camera)
@@ -84,4 +89,4 @@ renderer.setAnimationLoop((ms) => {
   tick(dtReal)
 })
 
-if (import.meta.env.DEV) window.__bonfire = { params, fire, clock, readout, renderer, scene, camera, controls, styles, world, sparks, step: tick }
+if (import.meta.env.DEV) window.__bonfire = { params, fire, clock, readout, renderer, scene, camera, controls, styles, world, sparks, sound, step: tick }
