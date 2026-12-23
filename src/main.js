@@ -7,6 +7,7 @@ import { createNoiseTexture } from './noise.js'
 import { shared, updateShared } from './glsl.js'
 import { create as createParticles } from './flames/particles.js'
 import { create as createShaderFlame } from './flames/shader.js'
+import { create as createVolume } from './flames/volume.js'
 import { advance, createFire, flameOf, flameShape } from './firepower.js'
 
 const canvas = document.querySelector('#scene')
@@ -32,7 +33,7 @@ const fire = createFire(params)
 shared.uNoise.value = createNoiseTexture()
 const ctx = { renderer, scene, camera, controls, params, fire, shared }
 const world = (ctx.world = createScene(ctx))
-const styles = { particles: createParticles(ctx), shader: createShaderFlame(ctx) }
+const styles = { particles: createParticles(ctx), shader: createShaderFlame(ctx), volume: createVolume(ctx) }
 for (const name in styles) scene.add(styles[name].object)
 
 const clock = { time: 0, last: 0 } // time: 화면 움직임용 누적 시간(초)
@@ -69,6 +70,7 @@ function tick(dtReal) {
   active.update(frame)
   controls.update()
   renderer.toneMappingExposure = params.exposure
+  if (active.object.visible) active.prepass?.(renderer, scene, camera)
   renderer.render(scene, camera)
 }
 
