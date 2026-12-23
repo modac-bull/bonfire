@@ -3,6 +3,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import './style.css'
 import { params } from './params.js'
 import { createScene } from './scene.js'
+import { createNoiseTexture } from './noise.js'
+import { shared, updateShared } from './glsl.js'
+import { create as createParticles } from './flames/particles.js'
 import { advance, createFire, flameOf, flameShape } from './firepower.js'
 
 const canvas = document.querySelector('#scene')
@@ -25,8 +28,11 @@ controls.minDistance = params.minDistance
 controls.maxDistance = params.maxDistance
 
 const fire = createFire(params)
-const ctx = { renderer, scene, camera, controls, params, fire }
+shared.uNoise.value = createNoiseTexture()
+const ctx = { renderer, scene, camera, controls, params, fire, shared }
 const world = (ctx.world = createScene(ctx))
+const styles = { particles: createParticles(ctx) }
+for (const name in styles) scene.add(styles[name].object)
 
 const clock = { time: 0, last: 0 } // time: 화면 움직임용 누적 시간(초)
 const readout = { power: 0, drawMs: 0 }
@@ -55,7 +61,11 @@ function tick(dtReal) {
   blow += ((blowing ? 1 : 0) - blow) * (1 - Math.exp(-dt / 0.25))
   const flame = flameOf(fire, params)
   const frame = { time: clock.time, dt, dtReal, flame, ...flameShape(flame, params), blow, params }
+  updateShared(frame)
   world.update(frame)
+  for (const name in styles) styles[name].object.visible = name === params.style && frame.opacity > 0
+  const active = styles[params.style]
+  active.update(frame)
   controls.update()
   renderer.toneMappingExposure = params.exposure
   renderer.render(scene, camera)
@@ -67,4 +77,4 @@ renderer.setAnimationLoop((ms) => {
   tick(dtReal)
 })
 
-if (import.meta.env.DEV) window.__bonfire = { params, fire, clock, readout, renderer, scene, camera, controls, world, step: tick }
+if (import.meta.env.DEV) window.__bonfire = { params, fire, clock, readout, renderer, scene, camera, controls, styles, world, step: tick }
