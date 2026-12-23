@@ -9,3 +9,8 @@ body {
 canvas {
   display: block;
 }
+
+.ui-hidden #actions,
+.ui-hidden .lil-gui.root {
+  display: none;
+}

@@ -10,6 +10,7 @@ import { create as createShaderFlame } from './flames/shader.js'
 import { create as createVolume } from './flames/volume.js'
 import { createSparks } from './sparks.js'
 import { createSound } from './sound.js'
+import { attachInput, createPressTracker } from './input.js'
 import { advance, createFire, flameOf, flameShape } from './firepower.js'
 
 const canvas = document.querySelector('#scene')
@@ -43,6 +44,9 @@ const sound = (ctx.sound = createSound(params))
 addEventListener('pointerdown', () => sound.start(), { once: true })
 addEventListener('keydown', () => sound.start(), { once: true })
 
+const tracker = createPressTracker(params)
+attachInput(ctx, tracker)
+
 const clock = { time: 0, last: 0 } // time: 화면 움직임용 누적 시간(초)
 const readout = { power: 0, drawMs: 0 }
 let blow = 0 // 입김 세기 0~1
@@ -65,7 +69,8 @@ function tick(dtReal) {
   resizeIfNeeded()
   const dt = Math.min(dtReal, params.maxVisualDt)
   clock.time += dt
-  const blowing = false
+  tracker.tick(performance.now() / 1000)
+  const blowing = tracker.state === 'blowing'
   advance(fire, dtReal, params, blowing)
   blow += ((blowing ? 1 : 0) - blow) * (1 - Math.exp(-dt / 0.25))
   const flame = flameOf(fire, params)
@@ -77,6 +82,7 @@ function tick(dtReal) {
   const active = styles[params.style]
   active.update(frame)
   sound.update(frame)
+  controls.enabled = !blowing
   controls.update()
   renderer.toneMappingExposure = params.exposure
   if (active.object.visible) active.prepass?.(renderer, scene, camera)
@@ -89,4 +95,4 @@ renderer.setAnimationLoop((ms) => {
   tick(dtReal)
 })
 
-if (import.meta.env.DEV) window.__bonfire = { params, fire, clock, readout, renderer, scene, camera, controls, styles, world, sparks, sound, step: tick }
+if (import.meta.env.DEV) window.__bonfire = { params, fire, clock, readout, renderer, scene, camera, controls, styles, world, sparks, sound, tracker, step: tick }
