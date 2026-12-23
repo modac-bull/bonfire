@@ -8,6 +8,7 @@ import { shared, updateShared } from './glsl.js'
 import { create as createParticles } from './flames/particles.js'
 import { create as createShaderFlame } from './flames/shader.js'
 import { create as createVolume } from './flames/volume.js'
+import { createSparks } from './sparks.js'
 import { advance, createFire, flameOf, flameShape } from './firepower.js'
 
 const canvas = document.querySelector('#scene')
@@ -35,6 +36,8 @@ const ctx = { renderer, scene, camera, controls, params, fire, shared }
 const world = (ctx.world = createScene(ctx))
 const styles = { particles: createParticles(ctx), shader: createShaderFlame(ctx), volume: createVolume(ctx) }
 for (const name in styles) scene.add(styles[name].object)
+const sparks = (ctx.sparks = createSparks(ctx))
+scene.add(sparks.object)
 
 const clock = { time: 0, last: 0 } // time: 화면 움직임용 누적 시간(초)
 const readout = { power: 0, drawMs: 0 }
@@ -65,6 +68,7 @@ function tick(dtReal) {
   const frame = { time: clock.time, dt, dtReal, flame, ...flameShape(flame, params), blow, params }
   updateShared(frame)
   world.update(frame)
+  sparks.update(frame)
   for (const name in styles) styles[name].object.visible = name === params.style && frame.opacity > 0
   const active = styles[params.style]
   active.update(frame)
@@ -80,4 +84,4 @@ renderer.setAnimationLoop((ms) => {
   tick(dtReal)
 })
 
-if (import.meta.env.DEV) window.__bonfire = { params, fire, clock, readout, renderer, scene, camera, controls, styles, world, step: tick }
+if (import.meta.env.DEV) window.__bonfire = { params, fire, clock, readout, renderer, scene, camera, controls, styles, world, sparks, step: tick }
