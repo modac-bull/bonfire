@@ -13,6 +13,7 @@ import { createSound } from './sound.js'
 import { attachInput, createPressTracker } from './input.js'
 import { createLogs } from './logs.js'
 import { createNotes, wireNoteDialog } from './note.js'
+import { createPanel } from './panel.js'
 import { advance, createFire, flameOf, flameShape } from './firepower.js'
 
 const canvas = document.querySelector('#scene')
@@ -58,6 +59,28 @@ const clock = { time: 0, last: 0 } // time: 화면 움직임용 누적 시간(�
 const readout = { power: 0, drawMs: 0 }
 let blow = 0 // 입김 세기 0~1
 
+const gui = createPanel(ctx, readout)
+
+const px = new Uint8Array(4)
+let acc = 0
+let n = 0
+function measureDraw(t0) {
+  if (!params.measureDraw) {
+    readout.drawMs = 0
+    acc = 0
+    n = 0
+    return
+  }
+  const gl = renderer.getContext()
+  gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px) // 그리기가 끝날 때까지 기다린다
+  acc += performance.now() - t0
+  if (++n === 60) {
+    readout.drawMs = acc / 60
+    acc = 0
+    n = 0
+  }
+}
+
 // resize 이벤트로는 배율만 바뀌는 경우(다른 모니터로 옮기기)를 놓친다
 const view = { w: 0, h: 0, ratio: 0 }
 function resizeIfNeeded() {
@@ -94,8 +117,11 @@ function tick(dtReal) {
   controls.enabled = !blowing
   controls.update()
   renderer.toneMappingExposure = params.exposure
+  const t0 = performance.now()
   if (active.object.visible) active.prepass?.(renderer, scene, camera)
   renderer.render(scene, camera)
+  measureDraw(t0)
+  readout.power = fire.power
 }
 
 renderer.setAnimationLoop((ms) => {
@@ -104,4 +130,4 @@ renderer.setAnimationLoop((ms) => {
   tick(dtReal)
 })
 
-if (import.meta.env.DEV) window.__bonfire = { params, fire, clock, readout, renderer, scene, camera, controls, styles, world, sparks, sound, tracker, logs, notes, step: tick }
+if (import.meta.env.DEV) window.__bonfire = { params, fire, clock, readout, renderer, scene, camera, controls, styles, world, sparks, sound, tracker, logs, notes, gui, step: tick }
