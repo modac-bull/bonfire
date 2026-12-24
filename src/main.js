@@ -20,6 +20,7 @@ import { frameDue, saverMode } from './saver.js'
 import { SAVE_KEY, decode, elapsedSec, encode } from './save.js'
 import { ASH_KEY, decodeAsh } from './records.js'
 import { createAsh } from './ash.js'
+import { createStore } from './store.js'
 
 const canvas = document.querySelector('#scene')
 const renderer = new WebGLRenderer({ canvas, antialias: true, outputBufferType: HalfFloatType })
@@ -135,6 +136,14 @@ ctx.resetSave = () => {
   location.reload()
 }
 document.querySelector('#btn-log').addEventListener('click', () => logs.throwLog())
+// 태운 쪽지의 기록. 저장소에 닿는 것부터 막힌 브라우저에서는 이 창에만 둔다
+let storage
+try {
+  storage = localStorage
+} catch {
+  storage = { getItem: () => null, setItem() { throw new Error('no storage') }, removeItem() {} }
+}
+ctx.records = createStore(storage)
 const notes = createNotes(ctx)
 wireNoteDialog(params, notes, () => input.cancel())
 
@@ -233,4 +242,4 @@ renderer.setAnimationLoop((ms) => {
   tick(dtReal)
 })
 
-if (import.meta.env.DEV) window.__bonfire = { params, fire, clock, readout, renderer, scene, camera, controls, flames, world, sparks, smoke, flare, sound, ash: { ...ash, ...ctx.ash }, tracker, input, woodpile, logs, notes, gui, step: tick, save, stopSaving: () => (saving = false) }
+if (import.meta.env.DEV) window.__bonfire = { params, fire, clock, readout, renderer, scene, camera, controls, flames, world, sparks, smoke, flare, sound, ash: { ...ash, ...ctx.ash }, records: ctx.records, tracker, input, woodpile, logs, notes, gui, step: tick, save, stopSaving: () => (saving = false) }

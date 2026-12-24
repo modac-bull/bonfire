@@ -76,3 +76,13 @@ button:hover {
 #note-erase {
   margin-right: auto; /* 없애는 버튼은 나머지와 떨어뜨린다 */
 }
+
+.note-keep {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font: 13px system-ui, sans-serif;
+  color: rgba(233, 220, 203, 0.75);
+  cursor: pointer;
+}

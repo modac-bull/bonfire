@@ -117,10 +117,10 @@ export function createNotes(ctx) {
     return out.set(pose.x, pose.y, pose.z).applyQuaternion(camera.quaternion).add(camera.position)
   }
 
-  // 글을 종이로 만들어 손에 든다. 들고 있던 것은 없앤다
-  function write(text) {
+  // 글을 종이로 만들어 손에 든다. 들고 있던 것은 없앤다. keep이 false면 태워도 기록하지 않는다
+  function write(text, { keep = true } = {}) {
     discard()
-    hand = { note: make(text), text, dragging: false, over: false, target: new Vector3(), backFrom: new Vector3(), back: 0 }
+    hand = { note: make(text), text, keep, dragging: false, over: false, target: new Vector3(), backFrom: new Vector3(), back: 0 }
     holdSpot(hand.note.mesh.position)
     hand.note.mesh.quaternion.copy(camera.quaternion)
   }
@@ -146,6 +146,8 @@ export function createNotes(ctx) {
   function release(held, flySec, arc) {
     if (hand !== held) return
     hand = null
+    // 손을 떠나는 지금 기록한다. 날아가거나 타는 도중에 창을 닫아도 남는다
+    if (held.keep) ctx.records.add(held.text.trim())
     held.text = null // 여기서부터는 글자 수만 남는다
     const note = held.note
     note.material.depthTest = true
@@ -236,7 +238,7 @@ export function createNotes(ctx) {
     }
   }
 
-  return { write, discard, heldText: () => hand?.text ?? null, setEditing: (on) => (editing = on), update, burning, count: () => burning.length }
+  return { write, discard, heldText: () => hand?.text ?? null, heldKeep: () => hand?.keep ?? null, setEditing: (on) => (editing = on), update, burning, count: () => burning.length }
 }
 
 // 쪽지 입력창. 글을 저장소에 남기지 않고 콘솔에 찍지 않는다. 손에 든 쪽지가 있으면 그 글을 고친다
@@ -244,6 +246,7 @@ export function wireNoteDialog(params, notes, cancelDrag) {
   const dialog = document.querySelector('#note-dialog')
   const form = document.querySelector('#note-form')
   const textarea = document.querySelector('#note-text')
+  const noKeep = document.querySelector('#note-nokeep')
   textarea.maxLength = params.noteMaxChars
   let fixing = false // 손에 든 쪽지를 고치는 중
   let done = false // 종이로 만들었거나 지웠다
@@ -254,6 +257,8 @@ export function wireNoteDialog(params, notes, cancelDrag) {
     fixing = held !== null
     done = false
     if (fixing) textarea.value = held
+    // 새 쪽지는 늘 기록하는 쪽에서 시작한다. 켠 것이 다음 쪽지로 넘어가 모르는 새 기록이 빠지지 않게
+    noKeep.checked = fixing && !notes.heldKeep()
     notes.setEditing(true)
     dialog.showModal()
   })
@@ -273,7 +278,7 @@ export function wireNoteDialog(params, notes, cancelDrag) {
     }
     const text = textarea.value
     textarea.value = ''
-    notes.write(text)
+    notes.write(text, { keep: !noKeep.checked })
     done = true
   })
 
