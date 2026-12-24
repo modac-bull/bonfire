@@ -1,5 +1,5 @@
 // 조절할 수 있는 수치와 선택 전부. 다른 파일에 숫자를 흩어 두지 않는다.
-// 값의 뜻은 docs/superpowers/specs/2026-12-23-m0-fire-prototype-design.md와 2026-12-24-m1-fire-design.md
+// 값의 뜻은 docs/superpowers/specs/의 M0, M1, M2 설계 문서
 export const params = {
   // 확인
   freezeDecay: false,
@@ -11,18 +11,35 @@ export const params = {
   maxPower: 1.5,
   halfLifeMin: 8,
   igniteSec: 2.5,
-  logFuel: 0.45,
   logFuelMin: 0.02, // 상한에서 넣은 장작도 이만큼은 몫을 갖는다
-  noteFuelBase: 0.03,
-  noteFuelPerChar: 0.002,
-  noteFuelMax: 0.3,
-  noteBurnBaseSec: 3,
-  noteBurnPerCharSec: 0.03,
-  noteBurnMaxSec: 12,
   reviveTarget: 0.4,
   reviveSec: 3,
   presetCalm: 0.4, // '잔불'. '잉걸불'은 floor
   presetBlaze: 1.0, // '활활'
+
+  // 속성표. 물체 종류마다 타는 모습을 정한다. src/burn.js가 읽는다. 종류를 더할 때 한 줄을 더한다
+  // fuel 연료량(글자당 fuelPerChar, 상한 fuelMax), igniteDelaySec 얹힌 뒤 연료가 들어가기까지,
+  // burnSec 타는 시간(장작은 화력을 따라 줄어들어 쓰지 않는다), flameColor 불이 붙을 때 불꽃이 물드는 색,
+  // flare 반짝임 세기, smoke 연기 양과 색, sound 반응음, ash 남는 재(M4에서 쓴다)
+  burnables: {
+    log: { fuel: 0.45, igniteDelaySec: 0, flameColor: null, flare: 0.5, smoke: { amount: 0.5, color: '#8a8580' }, sound: 'thud', ash: 0 },
+    twig: { fuel: 0, igniteDelaySec: 0, flameColor: null, flare: 0.2, smoke: { amount: 0.2, color: '#8a8580' }, sound: null, ash: 0 }, // 연료는 되살리기가 정한다
+    note: {
+      fuel: 0.03,
+      fuelPerChar: 0.002,
+      fuelMax: 0.3,
+      igniteDelaySec: 0.4,
+      burnSec: 3,
+      burnSecPerChar: 0.03,
+      burnSecMax: 12,
+      flameColor: '#ffe2a8',
+      flare: 1.0,
+      smoke: { amount: 1.0, color: '#d8d4cc' },
+      sound: 'whoosh',
+      ash: 0,
+    },
+  },
+  flareSec: 0.8, // 반짝임이 잦아드는 시간
 
   // 장작 더미. 남은 나무가 화력을 따른다
   pileSpread: 0.5, // 오래된 장작이 얼마나 먼저 타는가. 1이면 모두 같이 탄다
@@ -139,7 +156,6 @@ export const params = {
   noteShowDistance: 1.0,
   noteShowSec: 1.0,
   noteFlySec: 1.5,
-  noteIgniteDelaySec: 0.4,
   notePaper: '#efe6d2',
   noteInk: '#2a2420',
   noteLit: [0.35, 0.45], // 종이 밝기: 어두울 때, 불꽃이 더하는 만큼

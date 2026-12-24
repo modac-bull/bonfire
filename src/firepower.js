@@ -52,14 +52,6 @@ export function flameShape(flame, p) {
   }
 }
 
-export function noteFuel(chars, p) {
-  return Math.min(p.noteFuelMax, p.noteFuelBase + p.noteFuelPerChar * chars)
-}
-
-export function noteBurnSec(chars, p) {
-  return Math.min(p.noteBurnMaxSec, p.noteBurnBaseSec + p.noteBurnPerCharSec * chars)
-}
-
 // 내려다볼수록 불꽃 밝기를 줄이는 배율. 조각이 한 점에 겹쳐 하얗게 뭉치는 것을 던다
 export function topFade(elevationDeg, p) {
   const t = Math.min(1, Math.max(0, (elevationDeg - p.topDimFromDeg) / (p.topDimToDeg - p.topDimFromDeg)))

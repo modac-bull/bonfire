@@ -1,5 +1,6 @@
 import { CanvasTexture, DoubleSide, Mesh, Object3D, PlaneGeometry, Quaternion, SRGBColorSpace, ShaderMaterial, Vector2, Vector3 } from 'three'
-import { addFuel, noteBurnSec, noteFuel } from './firepower.js'
+import { burnSecOf, fuelOf } from './burn.js'
+import { addFuel } from './firepower.js'
 import { COMMON_GLSL, FIRE_GLSL, shared } from './glsl.js'
 import { layoutNote, NOTE_BOX } from './notetext.js'
 
@@ -119,7 +120,7 @@ export function createNotes(ctx) {
       note.age += frame.dtReal
       const flyAt = params.noteShowSec
       const landAt = flyAt + params.noteFlySec
-      const igniteAt = landAt + params.noteIgniteDelaySec
+      const igniteAt = landAt + params.burnables.note.igniteDelaySec
       if (note.age < flyAt) {
         // 카메라 앞에 글이 카메라를 향한 채 머문다
         showPose(note)
@@ -145,10 +146,10 @@ export function createNotes(ctx) {
       if (note.age < igniteAt) continue
       if (!note.ignited) {
         note.ignited = true
-        addFuel(fire, noteFuel(note.chars, params), params)
+        addFuel(fire, fuelOf('note', note.chars, params), params)
         ctx.sound.whoosh()
       }
-      const progress = (note.age - igniteAt) / noteBurnSec(note.chars, params)
+      const progress = (note.age - igniteAt) / burnSecOf('note', note.chars, params)
       if (progress >= 1) remove(note, i)
       else note.uniforms.uBurn.value = progress
     }

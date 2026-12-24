@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { params } from '../src/params.js'
-import { createFire, advance, addFuel, setPower, flameOf, flameShape, noteFuel, noteBurnSec, topFade } from '../src/firepower.js'
+import { createFire, advance, addFuel, setPower, flameOf, flameShape, topFade } from '../src/firepower.js'
 
 const P = (over = {}) => ({ ...params, ...over })
 const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${a} ≉ ${b}`)
@@ -35,7 +35,7 @@ test('연료가 없을 때 반감기만큼 지나면 바닥 위로 솟은 양이
 test('감쇠를 멈추고 연료를 넣으면 화력이 그 연료량만큼 오른다', () => {
   const p = P({ freezeDecay: true })
   const f = createFire(p)
-  addFuel(f, p.logFuel, p)
+  addFuel(f, 0.45, p)
   advance(f, 120, p)
   near(f.power, 0.4 + 0.45, 1e-6)
   near(f.pending, 0, 1e-6)
@@ -141,16 +141,6 @@ test('불꽃의 높이, 밑동 반지름, 불투명도', () => {
   near(b.radius, 2 * 0.24 * (0.6 + 0.4 * 0.03))
   near(flameShape(0.5, P()).height, 0.5 ** 0.6)
   near(flameShape(1.5, P()).radius, 0.24) // 반지름은 불꽃 양 1에서 멈춘다
-})
-
-test('쪽지의 연료량과 타는 시간은 상한에서 멈춘다', () => {
-  const p = P()
-  near(noteFuel(0, p), 0.03)
-  near(noteFuel(100, p), 0.23)
-  near(noteFuel(300, p), 0.3)
-  near(noteBurnSec(0, p), 3)
-  near(noteBurnSec(100, p), 6)
-  near(noteBurnSec(1000, p), 12)
 })
 
 test('addFuel은 실제로 더한 양을 돌려준다', () => {

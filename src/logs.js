@@ -1,4 +1,5 @@
 import { Color, CylinderGeometry, Mesh, Quaternion, Vector3 } from 'three'
+import { fuelOf } from './burn.js'
 import { addFuel } from './firepower.js'
 import { burnLook, describeLog } from './logshape.js'
 import { burnDown, fillUp, fuelLeft, twigShares } from './pile.js'
@@ -106,7 +107,7 @@ export function createLogs(ctx) {
   }
 
   function land(flight) {
-    const share = Math.max(addFuel(fire, params.logFuel, params), params.logFuelMin)
+    const share = Math.max(addFuel(fire, fuelOf('log', 0, params), params), params.logFuelMin)
     add({ seed: flight.view.d.seed, kind: 'log', full: share, left: share }, flight.view, false)
     ctx.sparks.burst(params.landSparks, flight.to, params.landSparkSpeed)
     ctx.sound.thud()

@@ -31,7 +31,7 @@ export function createPanel(ctx, readout) {
   const powerFolder = gui.addFolder('화력')
   slider(powerFolder, 'halfLifeMin', '감쇠 반감기(분)')
   slider(powerFolder, 'floor', '바닥값')
-  slider(powerFolder, 'logFuel', '장작 연료량')
+  powerFolder.add(params.burnables.log, 'fuel', ...ranges.logFuel).name('장작 연료량')
   slider(powerFolder, 'pileSpread', '오래된 장작이 먼저 타는 정도')
   slider(powerFolder, 'igniteSec', '불붙는 시간(초)')
   slider(powerFolder, 'reviveSec', '되살리는 시간(초)')
