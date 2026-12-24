@@ -46,6 +46,9 @@ export const params = {
   brightness: 1.6,
   sway: 0.5,
   swaySpeed: 1.0,
+  topDim: 0.45, // 내려다볼 때 불꽃 밝기를 줄이는 정도. 아래 두 각 사이에서 서서히 준다
+  topDimFromDeg: 35,
+  topDimToDeg: 60,
   sparkRate: 14, // 불꽃 양 1일 때 초당 태어나는 불티 수
   sparkLife: [1.2, 2.5], // 불티의 수명(초)
   sparkSize: 0.022,
@@ -180,6 +183,7 @@ export const ranges = {
   sway: [0, 1, 0.01],
   swaySpeed: [0.1, 3, 0.01],
   sparkRate: [0, 60, 1],
+  topDim: [0, 0.8, 0.01],
   particleCount: [200, 3000, 10],
   particleSize: [0.03, 0.5, 0.005],
   lightIntensity: [0, 40, 0.1],

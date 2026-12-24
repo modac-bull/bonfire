@@ -1,4 +1,5 @@
 import { AdditiveBlending, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, PlaneGeometry, ShaderMaterial } from 'three'
+import { topFade } from '../firepower.js'
 import { COMMON_GLSL, FIRE_GLSL, shared } from '../glsl.js'
 
 const vertexShader = /* glsl */ `
@@ -31,18 +32,19 @@ const fragmentShader = /* glsl */ `
 ${COMMON_GLSL}
 ${FIRE_GLSL}
 uniform float uCount;
+uniform float uDim;
 varying vec2 vUv;
 varying float vAge;
 void main() {
   float d = length(vUv - 0.5) * 2.0;
   float heat = (1.0 - smoothstep(0.0, 1.0, d)) * mix(1.0, 0.2, vAge);
   // 조각 수를 바꿔도 전체 밝기가 크게 달라지지 않게 한다
-  gl_FragColor = vec4(fireRamp(heat) * uOpacity * 0.3 * (800.0 / uCount), 1.0);
+  gl_FragColor = vec4(fireRamp(heat) * uOpacity * uDim * 0.3 * (800.0 / uCount), 1.0);
 }
 `
 
 export function create(ctx) {
-  const { params } = ctx
+  const { params, camera, controls } = ctx
   const quad = new PlaneGeometry(1, 1)
   const geometry = new InstancedBufferGeometry()
   geometry.index = quad.index
@@ -56,7 +58,7 @@ export function create(ctx) {
   }
   geometry.setAttribute('aSeed', new InstancedBufferAttribute(seeds, 4))
 
-  const uniforms = { ...shared, uSize: { value: 0 }, uCount: { value: 1 } }
+  const uniforms = { ...shared, uSize: { value: 0 }, uCount: { value: 1 }, uDim: { value: 1 } }
   const material = new ShaderMaterial({ uniforms, vertexShader, fragmentShader, transparent: true, depthWrite: false, blending: AdditiveBlending })
   const object = new Mesh(geometry, material)
   object.frustumCulled = false
@@ -66,6 +68,10 @@ export function create(ctx) {
     geometry.instanceCount = count
     uniforms.uSize.value = params.particleSize * params.flameSize
     uniforms.uCount.value = count
+    // 카메라가 불을 내려다보는 각(수평 0°, 바로 위 90°)
+    const rise = camera.position.y - controls.target.y
+    const elevation = Math.asin(rise / camera.position.distanceTo(controls.target)) * (180 / Math.PI)
+    uniforms.uDim.value = topFade(elevation, params)
   }
 
   return { object, update }

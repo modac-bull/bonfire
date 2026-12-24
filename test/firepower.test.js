@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { params } from '../src/params.js'
-import { createFire, advance, addFuel, setPower, flameOf, flameShape, noteFuel, noteBurnSec } from '../src/firepower.js'
+import { createFire, advance, addFuel, setPower, flameOf, flameShape, noteFuel, noteBurnSec, topFade } from '../src/firepower.js'
 
 const P = (over = {}) => ({ ...params, ...over })
 const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${a} ≉ ${b}`)
@@ -161,4 +161,14 @@ test('addFuel은 실제로 더한 양을 돌려준다', () => {
   assert.equal(addFuel(f, 0.45, p), 0)
   setPower(f, p.maxPower - 0.1, p)
   near(addFuel(f, 0.45, p), 0.1)
+})
+
+test('옆에서 보면 불꽃 밝기가 그대로이고 내려다볼수록 줄어든다', () => {
+  const p = P()
+  assert.equal(topFade(0, p), 1)
+  assert.equal(topFade(35, p), 1)
+  near(topFade(47.5, p), 1 - 0.45 * 0.5)
+  near(topFade(60, p), 0.55)
+  near(topFade(90, p), 0.55)
+  assert.equal(topFade(60, P({ topDim: 0 })), 1)
 })
