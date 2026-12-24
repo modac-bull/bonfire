@@ -152,3 +152,13 @@ test('쪽지의 연료량과 타는 시간은 상한에서 멈춘다', () => {
   near(noteBurnSec(100, p), 6)
   near(noteBurnSec(1000, p), 12)
 })
+
+test('addFuel은 실제로 더한 양을 돌려준다', () => {
+  const p = P()
+  const f = createFire(p)
+  near(addFuel(f, 0.45, p), 0.45)
+  setPower(f, p.maxPower, p)
+  assert.equal(addFuel(f, 0.45, p), 0)
+  setPower(f, p.maxPower - 0.1, p)
+  near(addFuel(f, 0.45, p), 0.1)
+})

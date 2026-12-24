@@ -25,10 +25,12 @@ export function createFire(p) {
   return { power: p.startPower, pending: 0 }
 }
 
-// 넣은 연료는 서서히 불붙는다. 상한을 넘는 만큼은 버린다
+// 넣은 연료는 서서히 불붙는다. 상한을 넘는 만큼은 버린다. 실제로 더한 양을 돌려준다
 export function addFuel(fire, amount, p) {
   const room = p.maxPower - p.floor - (Math.max(0, fire.power - p.floor) + fire.pending)
-  fire.pending += Math.max(0, Math.min(amount, room))
+  const added = Math.max(0, Math.min(amount, room))
+  fire.pending += added
+  return added
 }
 
 export function setPower(fire, value, p) {
