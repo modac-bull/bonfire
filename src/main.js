@@ -18,6 +18,8 @@ import { flareHit, flareStep } from './burn.js'
 import { createSmoke } from './smoke.js'
 import { frameDue, saverMode } from './saver.js'
 import { SAVE_KEY, decode, elapsedSec, encode } from './save.js'
+import { ASH_KEY, decodeAsh } from './records.js'
+import { createAsh } from './ash.js'
 
 const canvas = document.querySelector('#scene')
 const renderer = new WebGLRenderer({ canvas, antialias: true, outputBufferType: HalfFloatType })
@@ -52,6 +54,33 @@ const sound = (ctx.sound = createSound(params))
 const smoke = createSmoke(ctx)
 scene.add(smoke.object)
 
+// 저장소를 쓸 수 없어도(사생활 보호 모드 등) 게임은 돈다
+const stored = (key) => {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+// 재의 양. 불 상태와 따로 저장하고 '새로 시작'으로 지우지 않는다
+let ashAmount = decodeAsh(stored(ASH_KEY))
+const setAsh = (value) => {
+  ashAmount = value
+  try {
+    if (value > 0) localStorage.setItem(ASH_KEY, String(value))
+    else localStorage.removeItem(ASH_KEY)
+  } catch {} // 못 쓰면 이 창에서만 는다
+}
+ctx.ash = {
+  amount: () => (params.ashPreview >= 0 ? params.ashPreview : ashAmount),
+  // 다른 창이 더한 것을 덮어쓰지 않게 다시 읽고 더한다
+  add: (n) => setAsh(Math.max(ashAmount, decodeAsh(stored(ASH_KEY))) + n),
+  clear: () => setAsh(0),
+}
+const ash = createAsh(ctx)
+scene.add(ash.object)
+
 // 물체에 불이 붙는 순간: 연료가 들어가고, 속성표대로 소리와 연기가 나고 불꽃이 반짝인다. 실제로 더한 연료를 돌려준다
 const flare = { level: 0, color: null }
 // variant는 쪽지의 변주다. 있으면 색, 연기, 소리를 거기서 읽는다
@@ -61,6 +90,7 @@ ctx.ignite = (kind, position, amount, variant) => {
   if (burnable.sound) sound[burnable.sound](variant?.sound)
   smoke.burst(look.smoke, position)
   flareHit(flare, burnable.flare, look.flameColor)
+  if (burnable.ash) ctx.ash.add(burnable.ash)
   return addFuel(fire, amount, params)
 }
 addEventListener('pointerdown', () => sound.start(), { once: true, capture: true }) // 물체를 집은 누름은 위로 올라오지 않는다
@@ -172,6 +202,7 @@ function tick(dtReal) {
   world.update(frame)
   sparks.update(frame)
   smoke.update(frame)
+  ash.update(frame, ctx.ash.amount())
   logs.update(frame)
   notes.update(frame)
   flames.object.visible = frame.opacity > 0
@@ -202,4 +233,4 @@ renderer.setAnimationLoop((ms) => {
   tick(dtReal)
 })
 
-if (import.meta.env.DEV) window.__bonfire = { params, fire, clock, readout, renderer, scene, camera, controls, flames, world, sparks, smoke, flare, sound, tracker, input, woodpile, logs, notes, gui, step: tick, save, stopSaving: () => (saving = false) }
+if (import.meta.env.DEV) window.__bonfire = { params, fire, clock, readout, renderer, scene, camera, controls, flames, world, sparks, smoke, flare, sound, ash: { ...ash, ...ctx.ash }, tracker, input, woodpile, logs, notes, gui, step: tick, save, stopSaving: () => (saving = false) }

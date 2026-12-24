@@ -106,7 +106,7 @@ HTML 창(`<dialog>`)으로 장면 위에 뜬다. 쪽지 입력창과 같은 생�
   - 손가락 둘 이상이 닿았던 누름(확대·축소)은 `'tap'`이 아니다.
   - `pointerup`에서 창을 연 뒤 따라오는 `click`이 '바깥 누르기'로 창을 바로 닫지 않는지 브라우저에서 확인한다.
 - `src/recordlist.js`(새 파일): 목록 창을 그리고 지우기를 잇는다. `index.html`에 `<dialog id="records-dialog">`, 쪽지 입력창에 체크 상자.
-- `src/params.js`: 속성표의 `ash`(장작 0.5, 잔가지 0, 쪽지 1.5), `ashScale 120`, `ashRadius [0.16, 0.46]`, `ashMaxHeight 0.02`, `ashGrowSec 2`, `ashColor '#6f6a64'`.
+- `src/params.js`: 속성표의 `ash`(장작 0.5, 잔가지 0, 쪽지 1.5), `ashScale 120`, `ashRadius [0.16, 0.46]`, `ashMaxHeight 0.02`, `ashGrowSec 2`, `ashColor '#3b3835'`.
 - 조절 패널 '확인'에 '재의 양(확인용)' 슬라이더(저장하지 않고 화면만 바꾼다)와 '재와 기록 지우기' 단추를 둔다. 패널은 배포판에도 뜨므로 이 단추도 두 번 눌러야 지워지고, 옮겨 둔 깨진 기록도 함께 지운다. 패널 '재' 묶음에 높이 상한, 반지름 상한, 자람, 색을 둔다.
 
 ## 검사

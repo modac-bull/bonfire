@@ -28,6 +28,7 @@ export function createPanel(ctx, readout) {
   compare.add(params, 'measureDraw').name('그리기 시간 재기')
   const { variants } = params.burnables.note
   compare.add(params, 'noteVariant', { 무작위: -1, ...Object.fromEntries(variants.map((v, i) => [v.name, i])) }).name('쪽지 변주')
+  compare.add(params, 'ashPreview', -1, 400, 1).name('재의 양(확인용, -1은 실제)')
   compare.add(readout, 'drawMs').name('그리기 시간(ms)').decimals(2).listen().disable()
   compare.add({ run: () => ctx.resetSave() }, 'run').name('저장 지우고 새로 시작')
 
@@ -63,6 +64,12 @@ export function createPanel(ctx, readout) {
   light.add(params, 'shadows').name('그림자')
   slider(light, 'fpsIdle', '쉴 때 초당 프레임')
   light.add(readout, 'mode').name('그리기 상태').listen().disable()
+
+  const ashFolder = gui.addFolder('재').close()
+  ashFolder.add(params, 'ashMaxHeight', 0, 0.08, 0.002).name('높이 상한')
+  ashFolder.add(params.ashRadius, '1', 0.2, 0.6, 0.01).name('반지름 상한')
+  ashFolder.add(params, 'ashScale', 20, 400, 5).name('자람(클수록 느림)')
+  ashFolder.addColor(params, 'ashColor').name('색')
 
   const variantFolder = gui.addFolder('쪽지 변주').close()
   for (const v of variants) {

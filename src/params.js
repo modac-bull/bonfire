@@ -182,7 +182,7 @@ export const params = {
   ashRadius: [0.16, 0.46], // 둔덕 반지름의 시작과 상한
   ashMaxHeight: 0.02, // 높이 상한. 숯과 다 탄 장작을 가리지 않게 낮다
   ashGrowSec: 2, // 늘어난 양을 따라 자라는 시간
-  ashColor: '#6f6a64',
+  ashColor: '#3b3835', // 밝으면 붉은 불빛을 받아 빨간 접시처럼 보인다
   ashPreview: -1, // 조절 패널용. 0 이상이면 저장된 양 대신 이 값으로 그린다
 
   // 쪽지
