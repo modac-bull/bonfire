@@ -13,6 +13,7 @@ import { createLogs } from './logs.js'
 import { createNotes, wireNoteDialog } from './note.js'
 import { createPanel } from './panel.js'
 import { advance, createFire, flameOf, flameShape } from './firepower.js'
+import { frameDue, saverMode } from './saver.js'
 import { SAVE_KEY, decode, elapsedSec, encode } from './save.js'
 
 const canvas = document.querySelector('#scene')
@@ -88,7 +89,7 @@ const tracker = createPressTracker(params)
 attachInput(ctx, tracker)
 
 const clock = { time: 0, last: 0 } // time: 화면 움직임용 누적 시간(초)
-const readout = { power: 0, drawMs: 0 }
+const readout = { power: 0, drawMs: 0, mode: '' }
 let blow = 0 // 입김 세기 0~1
 let wasBlowing = false
 
@@ -158,7 +159,18 @@ function tick(dtReal) {
   if (performance.now() - savedAt >= params.saveEverySec * 1000) save()
 }
 
+// 절전: 조작이 없거나 창이 뒤에 있으면 프레임 수를 낮춘다
+let lastInput = performance.now()
+let lastRender = -Infinity
+let focused = document.hasFocus()
+for (const type of ['pointerdown', 'pointermove', 'wheel', 'keydown']) addEventListener(type, () => (lastInput = performance.now()), { passive: true })
+addEventListener('focus', () => (focused = true))
+addEventListener('blur', () => (focused = false))
+
 renderer.setAnimationLoop((ms) => {
+  if (!frameDue(ms, lastRender, lastInput, focused, params)) return // 건너뛴 시간은 다음 dtReal에 들어간다
+  lastRender = ms
+  readout.mode = saverMode(ms, lastInput, focused, params) === 'active' ? '전체' : `절전 ${params.fpsIdle}`
   const dtReal = clock.last ? (ms - clock.last) / 1000 : 0
   clock.last = ms
   tick(dtReal)

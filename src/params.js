@@ -153,6 +153,10 @@ export const params = {
     colors: ['#3a3632', '#45403a', '#2f2c2a'],
   },
 
+  // 절전
+  fpsIdle: 30, // 쉴 때 초당 프레임
+  idleAfterSec: 10, // 조작이 없다고 보는 시간
+
   // 저장
   saveEverySec: 5,
 
@@ -181,5 +185,6 @@ export const ranges = {
   lightIntensity: [0, 40, 0.1],
   emberGlow: [0, 6, 0.05],
   exposure: [0.2, 3, 0.01],
+  fpsIdle: [10, 60, 1],
   volume: [0, 1, 0.01],
 }
