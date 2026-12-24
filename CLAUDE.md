@@ -53,6 +53,15 @@ Vite와 npm을 쓴다(2026-12-23 기획자 확정). 언어는 JavaScript다.
 - 검사: `npm test`(화력 모델 같은 순수 함수), `npm run build`(가져오기 오류 확인)
 - 의존성을 바꾸거나 처음부터 다시 깔 때는 M0 설계 문서 '제약'의 설치 순서를 따른다.
 
+## 배포
+
+Cloudflare Pages 프로젝트 `bonfire`에 올린다(2026-12-24 기획자 확정). 주소는 https://bonfire-aaq.pages.dev/ 이다.
+
+- 배포: `npm test && npm run build && npx wrangler pages deploy dist --project-name bonfire --branch main`
+- 깃 연동 없이 `dist` 폴더를 직접 올리는 방식이다. 커밋해도 저절로 배포되지 않는다.
+- 배포는 기획자가 요청할 때만 한다. 누구나 열 수 있는 주소다.
+- 올라가는 것은 정적 파일뿐이다. 서버 코드와 저장소를 두지 않는다.
+
 ## 참고 자료
 
 - three.js 공식 문서 전체본: https://threejs.org/docs/llms-full.txt
