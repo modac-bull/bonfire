@@ -24,6 +24,7 @@ export function createPanel(ctx, readout) {
   preset(compare, '잔불', () => params.presetCalm)
   preset(compare, '활활', () => params.presetBlaze)
   compare.add(params, 'freezeDecay').name('감쇠 멈춤')
+  slider(compare, 'dropRadius', '불 위로 보는 거리')
   compare.add(params, 'measureDraw').name('그리기 시간 재기')
   compare.add(readout, 'drawMs').name('그리기 시간(ms)').decimals(2).listen().disable()
   compare.add({ run: () => ctx.resetSave() }, 'run').name('저장 지우고 새로 시작')

@@ -8,6 +8,7 @@ body {
 
 canvas {
   display: block;
+  touch-action: none; /* 끌기를 브라우저가 가로채지 않게 */
 }
 
 .ui-hidden #actions,

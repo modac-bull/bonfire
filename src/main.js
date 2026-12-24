@@ -10,6 +10,7 @@ import { createSparks } from './sparks.js'
 import { createSound } from './sound.js'
 import { attachInput, createPressTracker } from './input.js'
 import { createLogs } from './logs.js'
+import { createWoodpile } from './woodpile.js'
 import { createNotes, wireNoteDialog } from './note.js'
 import { createPanel } from './panel.js'
 import { advance, addFuel, createFire, flameOf, flameShape } from './firepower.js'
@@ -63,6 +64,9 @@ ctx.ignite = (kind, position, amount) => {
 addEventListener('pointerdown', () => sound.start(), { once: true })
 addEventListener('keydown', () => sound.start(), { once: true })
 
+ctx.pickables = [] // 집을 수 있는 것들. { meshes(), grab(point) → 손 }
+const woodpile = (ctx.woodpile = createWoodpile(ctx))
+scene.add(woodpile.object)
 const logs = (ctx.logs = createLogs(ctx))
 
 // 닫았다 열면 지난 시간만큼 잦아든 모습으로 시작한다. 저장이 없거나 못 읽으면 처음 상태다
@@ -103,7 +107,7 @@ const notes = createNotes(ctx)
 wireNoteDialog(params, (text) => notes.burn(text))
 
 const tracker = createPressTracker(params)
-attachInput(ctx, tracker)
+const input = attachInput(ctx, tracker)
 
 const clock = { time: 0, last: 0 } // time: 화면 움직임용 누적 시간(초)
 const readout = { power: 0, drawMs: 0, mode: '' }
@@ -159,6 +163,9 @@ function tick(dtReal) {
   const flame = flameOf(fire, params)
   flare.level = flareStep(flare.level, dt, params)
   const frame = { time: clock.time, dt, dtReal, flame, ...flameShape(flame, params), blow, blowing, flare, params }
+  // 카메라를 먼저 옮긴다. 손에 든 것이 카메라를 한 프레임 늦게 따라오지 않게
+  controls.enabled = !blowing && !input.dragging()
+  controls.update()
   updateShared(frame)
   world.update(frame)
   sparks.update(frame)
@@ -168,8 +175,6 @@ function tick(dtReal) {
   flames.object.visible = frame.opacity > 0
   flames.update(frame)
   sound.update(frame)
-  controls.enabled = !blowing
-  controls.update()
   renderer.toneMappingExposure = params.exposure
   const t0 = performance.now()
   renderer.render(scene, camera)
@@ -195,4 +200,4 @@ renderer.setAnimationLoop((ms) => {
   tick(dtReal)
 })
 
-if (import.meta.env.DEV) window.__bonfire = { params, fire, clock, readout, renderer, scene, camera, controls, flames, world, sparks, smoke, flare, sound, tracker, logs, notes, gui, step: tick, save, stopSaving: () => (saving = false) }
+if (import.meta.env.DEV) window.__bonfire = { params, fire, clock, readout, renderer, scene, camera, controls, flames, world, sparks, smoke, flare, sound, tracker, input, woodpile, logs, notes, gui, step: tick, save, stopSaving: () => (saving = false) }

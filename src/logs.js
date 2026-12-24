@@ -9,7 +9,7 @@ const SPIN = new Vector3(1, 0, 0.3).normalize()
 const TWIG_SMOKE = new Vector3(0, 0.15, 0)
 
 // 씨앗이 정한 모양대로 원기둥의 꼭짓점을 옮긴다. 밑동이 아래(y 작은 쪽)다
-function buildGeometry(d) {
+export function buildGeometry(d) {
   const rings = 6
   const geometry = new CylinderGeometry(1, 1, 1, 10, rings)
   const rand = mulberry32(Math.floor(d.wobble * 4294967296))
@@ -34,6 +34,7 @@ export function createLogs(ctx) {
   const a = new Vector3()
   const b = new Vector3()
   let seq = 0
+  let held = null // 손에 든 장작 { view, target }
 
   function createView(seed, kind) {
     const d = describeLog(seed, kind, params)
@@ -90,21 +91,65 @@ export function createLogs(ctx) {
     return entry
   }
 
-  function throwLog() {
+  // 아직 더미에 얹히지 않은 새 장작
+  function fresh(position, quaternion) {
     const view = createView(seq++, 'log')
-    const to = view.base.clone().add(view.half)
-    flying.push({
-      view,
-      from: camera.position.clone().multiplyScalar(0.5).add(new Vector3(0, 0.9, 0)),
-      to,
-      fromQuat: new Quaternion().setFromAxisAngle(SPIN, Math.random() * 6.28),
-      age: 0,
-    })
-    view.mesh.position.copy(flying.at(-1).from)
+    view.mesh.position.copy(position)
+    view.mesh.quaternion.copy(quaternion)
     bark.set(params.log.bark).multiplyScalar(view.d.tint)
     view.material.color.copy(bark)
     view.material.emissiveIntensity = 0
+    return view
   }
+
+  // 지금 자리에서 to까지 sec초에 날아간다. landing이면 제 선 자세로 더미에 얹히고, 아니면 사라진다
+  function fly(view, to, sec, arc, landing) {
+    const stand = view.base.clone().add(view.half)
+    flying.push({
+      view,
+      from: view.mesh.position.clone(),
+      to: landing ? stand : to.clone(),
+      fromQuat: view.mesh.quaternion.clone(),
+      toQuat: landing ? view.standQuat : view.mesh.quaternion.clone(),
+      age: 0,
+      sec,
+      arc,
+      landing,
+    })
+  }
+
+  // '장작 넣기' 버튼: 카메라 쪽에서 날아온다
+  function throwLog() {
+    const from = camera.position.clone().multiplyScalar(0.5).add(new Vector3(0, 0.9, 0))
+    fly(fresh(from, new Quaternion().setFromAxisAngle(SPIN, Math.random() * 6.28)), null, params.logFlySec, 0.5, true)
+  }
+
+  // 장작더미에서 하나를 집는다. point는 누른 자리다. 한 번에 하나만 든다
+  function pickUp(point) {
+    held?.hand.cancel()
+    const view = fresh(point, ctx.woodpile.lieQuat)
+    const home = point.clone()
+    const hand = {
+      moveTo: (target) => held.target.copy(target),
+      // 불 위에 놓으면 얹히고, 아니면 집은 자리로 돌아가 사라진다
+      drop(over) {
+        held = null
+        if (!over) return fly(view, home, params.returnSec, 0, false)
+        const [fast, slow] = params.dropFlySec
+        const reach = view.mesh.position.distanceTo(a.copy(view.base).add(view.half))
+        fly(view, null, Math.min(slow, Math.max(fast, reach * 0.4)), 0.05, true)
+      },
+      // 끌지 않고 눌렀다: 더미에서 불로 날아간다
+      tap() {
+        held = null
+        fly(view, null, params.logFlySec, 0.5, true)
+      },
+      cancel: () => hand.drop(false),
+    }
+    held = { view, target: point.clone(), hand }
+    return hand
+  }
+  ctx.pickables.push({ meshes: () => ctx.woodpile.meshes, grab: pickUp })
 
   function land(flight) {
     const share = Math.max(ctx.ignite('log', flight.to, fuelOf('log', 0, params)), params.logFuelMin)
@@ -149,17 +194,19 @@ export function createLogs(ctx) {
     for (let i = flying.length - 1; i >= 0; i--) {
       const flight = flying[i]
       flight.age += frame.dtReal
-      const t = flight.age / params.logFlySec
+      const t = flight.age / flight.sec
       if (t < 1) {
         const mesh = flight.view.mesh
         mesh.position.lerpVectors(flight.from, flight.to, t)
-        mesh.position.y += 0.5 * Math.sin(Math.PI * t)
-        mesh.quaternion.slerpQuaternions(flight.fromQuat, flight.view.standQuat, t)
+        mesh.position.y += flight.arc * Math.sin(Math.PI * t)
+        mesh.quaternion.slerpQuaternions(flight.fromQuat, flight.toQuat, t)
         continue
       }
       flying.splice(i, 1)
-      land(flight)
+      if (flight.landing) land(flight)
+      else discard(flight.view)
     }
+    if (held) held.view.mesh.position.lerp(held.target, 1 - Math.exp(-frame.dtReal / params.dragFollowSec))
 
     const ease = 1 - Math.exp(-frame.dtReal / params.logSmoothSec)
     for (let i = list.length - 1; i >= 0; i--) {
@@ -176,5 +223,5 @@ export function createLogs(ctx) {
     }
   }
 
-  return { throwLog, addTwigs, match, load, update, list, count: () => list.length + flying.length }
+  return { throwLog, pickUp, addTwigs, match, load, update, list, count: () => list.length + flying.length + (held ? 1 : 0) }
 }

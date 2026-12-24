@@ -132,7 +132,9 @@ export const params = {
   noteHold: { height: 0.34, right: 0.03, bottom: 0.05, maxWidth: 0.3 }, // 손에 든 쪽지의 크기와 자리(화면에 대한 비율)
 
   // 장작
+  pilePosition: [-1.1, -0.35], // 장작더미의 자리(x, z). 처음 카메라에서 왼쪽 뒤다. 불빛을 받은 면이 카메라 쪽에서 보인다
   logFlySec: 0.6,
+  dropFlySec: [0.15, 0.4], // 불 위에 놓은 장작이 제자리에 얹히는 시간. 거리에 비례한다
   logSmoothSec: 1.5, // 탄 정도가 화면에 반영되는 시간
   landSparks: 24, // 장작이 얹힐 때 튀는 불티 수와 속도
   landSparkSpeed: 1.4,
