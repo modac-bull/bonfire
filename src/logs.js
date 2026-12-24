@@ -113,6 +113,8 @@ export function createLogs(ctx) {
 
   // 되살리기: 모자란 만큼 잔가지 셋을 얹는다
   function addTwigs() {
+    // 짧게 누르기를 되풀이해도 잔가지가 끝없이 쌓이지 않는다
+    if (list.filter((log) => log.kind === 'twig' && log.left > 0).length >= params.twigMax) return
     for (const share of twigShares(list, params)) {
       const entry = add({ seed: seq++, kind: 'twig', full: share, left: share }, null, false)
       entry.view.drop = params.twigDropSec

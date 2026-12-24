@@ -57,6 +57,7 @@ attachInput(ctx, tracker)
 const clock = { time: 0, last: 0 } // time: 화면 움직임용 누적 시간(초)
 const readout = { power: 0, drawMs: 0 }
 let blow = 0 // 입김 세기 0~1
+let wasBlowing = false
 
 const gui = createPanel(ctx, readout)
 
@@ -100,6 +101,8 @@ function tick(dtReal) {
   clock.time += dt
   tracker.tick(performance.now() / 1000)
   const blowing = tracker.state === 'blowing'
+  if (blowing && !wasBlowing) logs.addTwigs()
+  wasBlowing = blowing
   advance(fire, dtReal, params, blowing)
   blow += ((blowing ? 1 : 0) - blow) * (1 - Math.exp(-dt / 0.25))
   const flame = flameOf(fire, params)

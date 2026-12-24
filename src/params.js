@@ -30,6 +30,7 @@ export const params = {
   pileDoneFrac: 0.03, // 이만큼 남으면 다 탄 것으로 본다
   pileMax: 24,
   twigMinGap: 0.05, // 이보다 모자라야 잔가지가 나온다
+  twigMax: 6, // 타고 있는 잔가지가 이만큼이면 더 얹지 않는다
 
   // 불꽃 양에서 크기로
   heightPerSize: 1.0,
