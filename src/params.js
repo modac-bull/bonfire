@@ -130,7 +130,7 @@ export const params = {
   minDistance: 1.6,
   maxDistance: 7,
   startDistance: 3.2,
-  startElevationDeg: 20,
+  startElevationDeg: 8, // 낮아야 불 위로 별이 보인다. 화면의 3분의 1쯤이 하늘이다
 
   // 길게 누르기
   holdSec: 0.3,
