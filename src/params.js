@@ -62,7 +62,7 @@ export const params = {
   lightIntensity: 12,
   emberGlow: 1.5,
   blowEmberGlow: 1.5, // 입김을 불 때 숯이 더 빛나는 배율
-  shadows: true, // 불빛이 돌과 장작의 그림자를 드리운다
+  shadows: true, // 불빛이 돌의 그림자를 드리운다
   shadowMapSize: 1024,
   shadowBias: -0.0005,
   shadowNormalBias: 0.005,

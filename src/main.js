@@ -74,7 +74,8 @@ function save() {
     localStorage.setItem(SAVE_KEY, encode(fire, logs.list, Date.now()))
   } catch {}
 }
-addEventListener('pagehide', save)
+// 가려진 채 닫힐 때는 다시 적지 않는다. 가려질 때 이미 적었고, 다시 적으면 가려져 있던 시간이 사라진다
+addEventListener('pagehide', () => document.hidden || save())
 document.addEventListener('visibilitychange', () => document.hidden && save())
 ctx.resetSave = () => {
   saving = false // 떠나면서 다시 저장하지 않게

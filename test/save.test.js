@@ -57,3 +57,19 @@ test('지난 시간은 초로 센다', () => {
 test('시계가 뒤로 갔으면 지난 시간이 없다', () => {
   assert.equal(elapsedSec(5000, 1000), 0)
 })
+
+test('다 탄 장작은 저장하지 않는다', () => {
+  const logs = [{ ...entry, seed: 1, left: 0 }, entry]
+  assert.deepEqual(decode(encode({ power: 0.3, pending: 0 }, logs, 1000)).logs, [entry])
+})
+
+test('사라지는 중인 장작이 많아도 저장을 다시 읽을 수 있다', () => {
+  const gone = Array.from({ length: 30 }, (_, i) => ({ seed: i, kind: 'log', full: 0.1, left: 0 }))
+  const alive = Array.from({ length: 24 }, (_, i) => ({ seed: 30 + i, kind: 'log', full: 0.1, left: 0.05 }))
+  assert.equal(decode(encode({ power: 1.4, pending: 0 }, [...gone, ...alive], 1000)).logs.length, 24)
+})
+
+test('씨앗이 터무니없이 크면 못 읽는 저장이다', () => {
+  for (const seed of [2 ** 31 + 1, 2 ** 53 - 1, 1e300]) assert.equal(decode(broken((d) => (d.logs[0].seed = seed))), null, String(seed))
+  assert.notEqual(decode(broken((d) => (d.logs[0].seed = 99999))), null)
+})

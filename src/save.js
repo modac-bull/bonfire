@@ -3,6 +3,7 @@
 export const SAVE_KEY = 'bonfire.fire.v1'
 const MAX_LOGS = 40
 const MAX_POWER = 100 // 이보다 큰 수는 망가진 저장으로 본다
+const MAX_SEED = 2 ** 31 // 씨앗은 1씩 느는 순번이다. 이보다 크면 더 늘지 못하거나 모양 계산이 깨진다
 
 const num = (v, lo = -Infinity, hi = Infinity) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi
 
@@ -12,7 +13,8 @@ export function encode(fire, logs, now) {
     at: now,
     power: fire.power,
     pending: fire.pending,
-    logs: logs.map(({ seed, kind, full, left }) => ({ seed, kind, full, left })),
+    // 다 타서 사라지는 중인 것은 적지 않는다
+    logs: logs.filter((log) => log.left > 0).map(({ seed, kind, full, left }) => ({ seed, kind, full, left })),
   })
 }
 
@@ -31,7 +33,7 @@ export function decode(text) {
   const logs = []
   for (const log of data.logs) {
     if (!log || typeof log !== 'object') return null
-    if (!Number.isInteger(log.seed) || log.seed < 0) return null
+    if (!Number.isInteger(log.seed) || log.seed < 0 || log.seed > MAX_SEED) return null
     if (log.kind !== 'log' && log.kind !== 'twig') return null
     if (!num(log.full, 0, MAX_POWER) || log.full === 0 || !num(log.left, 0, log.full)) return null
     logs.push({ seed: log.seed, kind: log.kind, full: log.full, left: log.left })
