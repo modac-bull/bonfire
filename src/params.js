@@ -112,6 +112,15 @@ export const params = {
   pickY: 0.18, // 숯 더미를 감싼 판정용 공의 높이와 반지름 (시작값)
   pickRadius: 0.42,
 
+  // 끌어다 놓기. src/drag.js가 읽는다
+  dropRadius: 0.45, // 포인터가 가리키는 선이 불기둥에서 이 안을 지나면 불 위다
+  dropHeadroom: 0.5, // 불기둥은 불꽃 꼭대기에서 이만큼 더 올라간다
+  dropBlend: 3, // dropRadius의 이 배수 밖에서는 끄는 물체가 집은 깊이 그대로다
+  dragMinY: 0.12, // 끄는 물체가 이보다 낮아지지 않는다
+  dragFollowSec: 0.08, // 끄는 물체가 포인터를 따라오는 시간
+  returnSec: 0.3, // 불 밖에 놓았을 때 돌아가는 시간
+  noteHold: { height: 0.34, right: 0.03, bottom: 0.05, maxWidth: 0.3 }, // 손에 든 쪽지의 크기와 자리(화면에 대한 비율)
+
   // 장작
   logFlySec: 0.6,
   logSmoothSec: 1.5, // 탄 정도가 화면에 반영되는 시간
@@ -196,6 +205,7 @@ export const ranges = {
   halfLifeMin: [0.1, 60, 0.1],
   floor: [0, 0.3, 0.01],
   logFuel: [0.05, 1, 0.01],
+  dropRadius: [0.2, 0.9, 0.01],
   pileSpread: [0.2, 1, 0.01],
   igniteSec: [0.5, 6, 0.1],
   reviveSec: [0.5, 10, 0.1],
