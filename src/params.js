@@ -12,7 +12,7 @@ export const params = {
   halfLifeMin: 8,
   igniteSec: 2.5,
   logFuel: 0.45,
-  logBurnMin: 3,
+  logFuelMin: 0.02, // 상한에서 넣은 장작도 이만큼은 몫을 갖는다
   noteFuelBase: 0.03,
   noteFuelPerChar: 0.002,
   noteFuelMax: 0.3,
@@ -23,6 +23,13 @@ export const params = {
   reviveSec: 3,
   presetCalm: 0.4, // '잔불'. '잉걸불'은 floor
   presetBlaze: 1.0, // '활활'
+
+  // 장작 더미. 남은 나무가 화력을 따른다
+  pileSpread: 0.5, // 오래된 장작이 얼마나 먼저 타는가. 1이면 모두 같이 탄다
+  pileFillShare: 0.11, // 처음 장작과 조절 패널 장작의 몫
+  pileDoneFrac: 0.03, // 이만큼 남으면 다 탄 것으로 본다
+  pileMax: 24,
+  twigMinGap: 0.05, // 이보다 모자라야 잔가지가 나온다
 
   // 불꽃 양에서 크기로
   heightPerSize: 1.0,
@@ -71,7 +78,6 @@ export const params = {
 
   // 장작
   logFlySec: 0.6,
-  logFadeSec: 10,
 
   // 쪽지
   noteMaxChars: 300,
@@ -94,7 +100,7 @@ export const ranges = {
   halfLifeMin: [0.1, 60, 0.1],
   floor: [0, 0.3, 0.01],
   logFuel: [0.05, 1, 0.01],
-  logBurnMin: [0.2, 10, 0.1],
+  pileSpread: [0.2, 1, 0.01],
   igniteSec: [0.5, 6, 0.1],
   reviveSec: [0.5, 10, 0.1],
   flameSize: [0.3, 2, 0.01],

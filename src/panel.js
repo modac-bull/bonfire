@@ -27,7 +27,7 @@ export function createPanel(ctx, readout) {
   slider(power, 'halfLifeMin', '감쇠 반감기(분)')
   slider(power, 'floor', '바닥값')
   slider(power, 'logFuel', '장작 연료량')
-  slider(power, 'logBurnMin', '장작이 타는 시간(분)')
+  slider(power, 'pileSpread', '오래된 장작이 먼저 타는 정도')
   slider(power, 'igniteSec', '불붙는 시간(초)')
   slider(power, 'reviveSec', '되살리는 시간(초)')
 

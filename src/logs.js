@@ -3,6 +3,7 @@ import { addFuel } from './firepower.js'
 
 const UP = new Vector3(0, 1, 0)
 const CHARRED = new Color(0x050403)
+const OLD = { burnMin: 3, fadeSec: 10 }
 
 // 던져 넣는 장작. 날아와 얹히고, 타면서 검어지고, 사라진다
 export function createLogs(ctx) {
@@ -40,8 +41,8 @@ export function createLogs(ctx) {
   }
 
   function update(frame) {
-    const burnSec = params.logBurnMin * 60
-    const fadeSec = Math.min(params.logFadeSec, burnSec)
+    const burnSec = OLD.burnMin * 60
+    const fadeSec = Math.min(OLD.fadeSec, burnSec)
     for (let i = logs.length - 1; i >= 0; i--) {
       const log = logs[i]
       log.age += frame.dtReal
