@@ -1,12 +1,12 @@
 import { Color, CylinderGeometry, Mesh, Quaternion, Vector3 } from 'three'
 import { fuelOf } from './burn.js'
-import { addFuel } from './firepower.js'
 import { burnLook, describeLog } from './logshape.js'
 import { burnDown, fillUp, fuelLeft, twigShares } from './pile.js'
 import { mulberry32 } from './rand.js'
 
 const UP = new Vector3(0, 1, 0)
 const SPIN = new Vector3(1, 0, 0.3).normalize()
+const TWIG_SMOKE = new Vector3(0, 0.15, 0)
 
 // 씨앗이 정한 모양대로 원기둥의 꼭짓점을 옮긴다. 밑동이 아래(y 작은 쪽)다
 function buildGeometry(d) {
@@ -107,20 +107,21 @@ export function createLogs(ctx) {
   }
 
   function land(flight) {
-    const share = Math.max(addFuel(fire, fuelOf('log', 0, params), params), params.logFuelMin)
+    const share = Math.max(ctx.ignite('log', flight.to, fuelOf('log', 0, params)), params.logFuelMin)
     add({ seed: flight.view.d.seed, kind: 'log', full: share, left: share }, flight.view, false)
     ctx.sparks.burst(params.landSparks, flight.to, params.landSparkSpeed)
-    ctx.sound.thud()
   }
 
   // 되살리기: 모자란 만큼 잔가지 셋을 얹는다
   function addTwigs() {
     // 짧게 누르기를 되풀이해도 잔가지가 끝없이 쌓이지 않는다
     if (list.filter((log) => log.kind === 'twig' && log.left > 0).length >= params.twigMax) return
-    for (const share of twigShares(list, params)) {
+    const shares = twigShares(list, params)
+    for (const share of shares) {
       const entry = add({ seed: seq++, kind: 'twig', full: share, left: share }, null, false)
       entry.view.drop = params.twigDropSec
     }
+    if (shares.length) ctx.ignite('twig', TWIG_SMOKE, 0) // 연료는 되살리기가 올린다
   }
 
   // 조절 패널이 화력을 바꿨을 때와 처음 열 때: 넘치면 덜고 모자라면 채운다

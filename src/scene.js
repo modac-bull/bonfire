@@ -126,7 +126,7 @@ export function createScene(ctx) {
   scene.add(light)
 
   function update(frame) {
-    const { time, flame, height, blow, params } = frame
+    const { time, flame, height, blow, flare, params } = frame
     const glow = params.emberGlow
     emberMaterial.emissiveIntensity = glow * (0.35 + 0.65 * Math.min(flame, 1)) * (1 + 0.12 * Math.sin(time * 0.9)) + glow * params.blowEmberGlow * blow
     for (const chunk of chunks) chunk.material.emissiveIntensity = emberMaterial.emissiveIntensity * (1 + params.emberPulse * Math.sin(time * chunk.speed + chunk.phase))
@@ -134,7 +134,7 @@ export function createScene(ctx) {
     const t = time * params.swaySpeed
     const flicker = 1 + params.sway * 0.25 * (Math.sin(t * 11.3) * 0.5 + Math.sin(t * 7.1 + 1.7) * 0.3 + Math.sin(t * 23.7 + 0.4) * 0.2)
     light.position.set(0, 0.35 + 0.3 * height, 0)
-    light.intensity = params.lightIntensity * (0.04 + 0.96 * Math.min(flame, 1.5)) * flicker
+    light.intensity = params.lightIntensity * (0.04 + 0.96 * Math.min(flame, 1.5)) * flicker * (1 + flare.level * params.flareLight)
     if (light.castShadow !== params.shadows) light.castShadow = params.shadows
     light.color.copy(EMBER_LIGHT).lerp(BLAZE_LIGHT, Math.min(flame, 1))
   }

@@ -15,6 +15,8 @@ export const shared = {
   uOpacity: { value: 0 },
 }
 
+const tint = new Color()
+
 export function updateShared(frame) {
   const { params } = frame
   shared.uTime.value = frame.time
@@ -22,6 +24,8 @@ export function updateShared(frame) {
   shared.uSwaySpeed.value = params.swaySpeed
   shared.uCore.value.set(params.colorCore)
   shared.uOuter.value.set(params.colorOuter)
+  // 방금 불이 붙은 물체의 색으로 잠깐 물든다
+  if (frame.flare.color) shared.uOuter.value.lerp(tint.set(frame.flare.color), Math.min(1, frame.flare.level * params.flareTint))
   shared.uBrightness.value = params.brightness
   shared.uFlame.value = frame.flame
   shared.uHeight.value = frame.height

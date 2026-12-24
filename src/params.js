@@ -40,6 +40,8 @@ export const params = {
     },
   },
   flareSec: 0.8, // 반짝임이 잦아드는 시간
+  flareLight: 0.35, // 반짝임이 불빛을 밝히는 정도
+  flareTint: 0.7, // 반짝임이 불꽃의 겉 색을 물체의 색으로 물들이는 정도
 
   // 장작 더미. 남은 나무가 화력을 따른다
   pileSpread: 0.5, // 오래된 장작이 얼마나 먼저 타는가. 1이면 모두 같이 탄다
@@ -70,6 +72,14 @@ export const params = {
   sparkLife: [1.2, 2.5], // 불티의 수명(초)
   sparkSize: 0.022,
   blowSparkRate: 45, // 입김을 불 때 더 태어나는 불티 수(초당)
+
+  // 연기. 물체에 불이 붙는 순간에만 난다
+  smokeAmount: 1.0, // 전체 배율. 0이면 연기가 없다
+  smokePerUnit: 14, // 속성표의 연기 양 1이 내는 입자 수
+  smokeLife: [2, 3.5], // 수명(초)
+  smokeRise: [0.25, 0.5], // 오르는 속도
+  smokeSize: 0.5,
+  smokeAlpha: 0.16,
 
   // 파티클
   particleCount: 800,
@@ -197,6 +207,7 @@ export const params = {
   maxPixelRatio: 2,
   maxVisualDt: 0.1,
   sparkMax: 400,
+  smokeMax: 120,
   particleMax: 3000,
 }
 
@@ -215,6 +226,9 @@ export const ranges = {
   swaySpeed: [0.1, 3, 0.01],
   sparkRate: [0, 60, 1],
   topDim: [0, 0.8, 0.01],
+  smokeAmount: [0, 2, 0.05],
+  flareSec: [0.2, 3, 0.1],
+  flareLight: [0, 1, 0.01],
   particleCount: [200, 3000, 10],
   particleSize: [0.03, 0.5, 0.005],
   lightIntensity: [0, 40, 0.1],

@@ -12,7 +12,9 @@ import { attachInput, createPressTracker } from './input.js'
 import { createLogs } from './logs.js'
 import { createNotes, wireNoteDialog } from './note.js'
 import { createPanel } from './panel.js'
-import { advance, createFire, flameOf, flameShape } from './firepower.js'
+import { advance, addFuel, createFire, flameOf, flameShape } from './firepower.js'
+import { flareHit, flareStep } from './burn.js'
+import { createSmoke } from './smoke.js'
 import { frameDue, saverMode } from './saver.js'
 import { SAVE_KEY, decode, elapsedSec, encode } from './save.js'
 
@@ -46,6 +48,18 @@ scene.add(flames.object)
 const sparks = (ctx.sparks = createSparks(ctx))
 scene.add(sparks.object)
 const sound = (ctx.sound = createSound(params))
+const smoke = createSmoke(ctx)
+scene.add(smoke.object)
+
+// 물체에 불이 붙는 순간: 연료가 들어가고, 속성표대로 소리와 연기가 나고 불꽃이 반짝인다. 실제로 더한 연료를 돌려준다
+const flare = { level: 0, color: null }
+ctx.ignite = (kind, position, amount) => {
+  const sfx = params.burnables[kind].sound
+  if (sfx) sound[sfx]()
+  smoke.burst(kind, position)
+  flareHit(flare, kind, params)
+  return addFuel(fire, amount, params)
+}
 addEventListener('pointerdown', () => sound.start(), { once: true })
 addEventListener('keydown', () => sound.start(), { once: true })
 
@@ -143,10 +157,12 @@ function tick(dtReal) {
   advance(fire, dtReal, params, blowing)
   blow += ((blowing ? 1 : 0) - blow) * (1 - Math.exp(-dt / params.blowResponseSec))
   const flame = flameOf(fire, params)
-  const frame = { time: clock.time, dt, dtReal, flame, ...flameShape(flame, params), blow, blowing, params }
+  flare.level = flareStep(flare.level, dt, params)
+  const frame = { time: clock.time, dt, dtReal, flame, ...flameShape(flame, params), blow, blowing, flare, params }
   updateShared(frame)
   world.update(frame)
   sparks.update(frame)
+  smoke.update(frame)
   logs.update(frame)
   notes.update(frame)
   flames.object.visible = frame.opacity > 0
@@ -179,4 +195,4 @@ renderer.setAnimationLoop((ms) => {
   tick(dtReal)
 })
 
-if (import.meta.env.DEV) window.__bonfire = { params, fire, clock, readout, renderer, scene, camera, controls, flames, world, sparks, sound, tracker, logs, notes, gui, step: tick, save, stopSaving: () => (saving = false) }
+if (import.meta.env.DEV) window.__bonfire = { params, fire, clock, readout, renderer, scene, camera, controls, flames, world, sparks, smoke, flare, sound, tracker, logs, notes, gui, step: tick, save, stopSaving: () => (saving = false) }

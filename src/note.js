@@ -1,6 +1,5 @@
 import { CanvasTexture, DoubleSide, Mesh, Object3D, PlaneGeometry, Quaternion, SRGBColorSpace, ShaderMaterial, Vector2, Vector3 } from 'three'
 import { burnSecOf, fuelOf } from './burn.js'
-import { addFuel } from './firepower.js'
 import { COMMON_GLSL, FIRE_GLSL, shared } from './glsl.js'
 import { layoutNote, NOTE_BOX } from './notetext.js'
 
@@ -57,7 +56,7 @@ function drawPaper(text, params) {
 }
 
 export function createNotes(ctx) {
-  const { scene, camera, params, fire } = ctx
+  const { scene, camera, params } = ctx
   const geometry = new PlaneGeometry(params.noteWidth, params.noteHeight)
   const notes = []
   const forward = new Vector3()
@@ -146,8 +145,7 @@ export function createNotes(ctx) {
       if (note.age < igniteAt) continue
       if (!note.ignited) {
         note.ignited = true
-        addFuel(fire, fuelOf('note', note.chars, params), params)
-        ctx.sound.whoosh()
+        ctx.ignite('note', note.to, fuelOf('note', note.chars, params))
       }
       const progress = (note.age - igniteAt) / burnSecOf('note', note.chars, params)
       if (progress >= 1) remove(note, i)

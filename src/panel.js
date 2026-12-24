@@ -45,6 +45,9 @@ export function createPanel(ctx, readout) {
   slider(flame, 'swaySpeed', '흔들림 속도')
   slider(flame, 'sparkRate', '불티 양')
   slider(flame, 'topDim', '내려다볼 때 어둡게')
+  slider(flame, 'smokeAmount', '연기 양')
+  slider(flame, 'flareSec', '불붙을 때 반짝임 시간(초)')
+  slider(flame, 'flareLight', '불붙을 때 반짝임 밝기')
 
   const particle = gui.addFolder('파티클')
   slider(particle, 'particleCount', '조각 수')
