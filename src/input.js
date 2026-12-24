@@ -79,6 +79,9 @@ export function attachInput(ctx, tracker) {
     return emberAt < Infinity ? 'ember' : null
   }
 
+  // 재가 있으면 목록을 열 수 있다. 재의 저장이 망가져 0이어도 기록이 있으면 닿을 수 있어야 한다
+  const canOpen = () => ctx.ash.amount() > 0 || ctx.records.list().length > 0
+
   const flameHeight = () => flameShape(flameOf(fire, params), params).height
   const isOver = (ray) => overFire(ray.origin.toArray(), ray.direction.toArray(), flameHeight(), params)
 
@@ -112,7 +115,7 @@ export function attachInput(ctx, tracker) {
     if (drag.state === 'idle') {
       const picked = pick(aim(e))
       // 재가 있으면 화로를 눌러 기록 목록을 열 수 있다
-      canvas.style.cursor = !picked ? '' : picked !== 'ember' ? 'grab' : ctx.ash.amount() > 0 ? 'pointer' : ''
+      canvas.style.cursor = !picked ? '' : picked !== 'ember' ? 'grab' : canOpen() ? 'pointer' : ''
       return
     }
     drag.move(e.clientX, e.clientY)
@@ -126,7 +129,7 @@ export function attachInput(ctx, tracker) {
     if (e.isPrimary === false) return
     const press = tracker.up(performance.now() / 1000)
     const result = drag.up()
-    if (press === 'tap' && !result && ctx.ash.amount() > 0) ctx.openRecords()
+    if (press === 'tap' && !result && canOpen()) ctx.openRecords()
     if (!result) return
     const released = hand
     hand = null

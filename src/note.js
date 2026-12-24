@@ -258,7 +258,9 @@ export function wireNoteDialog(params, notes, cancelDrag) {
     done = false
     if (fixing) textarea.value = held
     // 새 쪽지는 늘 기록하는 쪽에서 시작한다. 켠 것이 다음 쪽지로 넘어가 모르는 새 기록이 빠지지 않게
-    noKeep.checked = fixing && !notes.heldKeep()
+    // 다만 취소해 둔 쓰던 글이 남아 있으면 그때 고른 값을 지킨다. 남기지 않으려던 글이 기록되면 안 된다
+    if (fixing) noKeep.checked = !notes.heldKeep()
+    else if (textarea.value === '') noKeep.checked = false
     notes.setEditing(true)
     dialog.showModal()
   })

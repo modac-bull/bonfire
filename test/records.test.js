@@ -89,3 +89,10 @@ test('장작은 재를 조금, 쪽지는 더 남기고 잔가지는 남기지 �
   const b = params.burnables
   assert.deepEqual([b.log.ash, b.twig.ash, b.note.ash], [0.5, 0, 1.5])
 })
+
+test('날짜로 바꿀 수 없는 시각의 기록은 버린다', () => {
+  const records = [{ id: 1, at: 1e300, text: 'a' }, { id: 2, at: -9e15, text: 'b' }, { id: 3, at: 8.64e15, text: 'c' }]
+  const back = decodeRecords(JSON.stringify({ v: 1, records }))
+  assert.deepEqual(back.records.map((r) => r.id), [3])
+  for (const r of back.records) assert.doesNotThrow(() => new Date(r.at).toISOString())
+})

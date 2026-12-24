@@ -6,7 +6,8 @@ export const BROKEN_KEY = 'bonfire.records.v1.broken' // 읽지 못한 저장의
 
 export const emptyRecords = () => ({ next: 1, records: [] })
 
-const valid = (r) => r && typeof r === 'object' && Number.isInteger(r.id) && r.id > 0 && Number.isFinite(r.at) && typeof r.text === 'string' && r.text !== ''
+const MAX_DATE = 8.64e15 // 이보다 먼 시각은 날짜로 바꿀 때 던진다
+const valid = (r) => r && typeof r === 'object' && Number.isInteger(r.id) && r.id > 0 && typeof r.at === 'number' && Math.abs(r.at) <= MAX_DATE && typeof r.text === 'string' && r.text !== ''
 
 // 없으면(문자열이 아니면) 빈 상태. 읽을 수 없으면 빈 상태에 broken. 틀린 기록은 그 하나만 버린다
 export function decodeRecords(text) {
