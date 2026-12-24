@@ -142,6 +142,7 @@ export function createNotes(ctx) {
     held.text = null // 여기서부터는 글자 수만 남는다
     const note = held.note
     note.material.depthTest = true
+    note.mesh.visible = true // 숨긴 채(H 키) 놓았어도 타는 모습은 보인다
     note.mesh.renderOrder = 0
     note.uniforms.uGlow.value = 0
     const out = new Vector3(camera.position.x, 0, camera.position.z)

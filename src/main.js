@@ -61,7 +61,7 @@ ctx.ignite = (kind, position, amount) => {
   flareHit(flare, kind, params)
   return addFuel(fire, amount, params)
 }
-addEventListener('pointerdown', () => sound.start(), { once: true })
+addEventListener('pointerdown', () => sound.start(), { once: true, capture: true }) // 물체를 집은 누름은 위로 올라오지 않는다
 addEventListener('keydown', () => sound.start(), { once: true })
 
 ctx.pickables = [] // 집을 수 있는 것들. { meshes(), grab(point) → 손 }
@@ -187,7 +187,7 @@ function tick(dtReal) {
 let lastInput = performance.now()
 let lastRender = -Infinity
 let focused = document.hasFocus()
-for (const type of ['pointerdown', 'pointermove', 'wheel', 'keydown']) addEventListener(type, () => (lastInput = performance.now()), { passive: true })
+for (const type of ['pointerdown', 'pointermove', 'wheel', 'keydown']) addEventListener(type, () => (lastInput = performance.now()), { passive: true, capture: true })
 addEventListener('focus', () => (focused = true))
 addEventListener('blur', () => (focused = false))
 

@@ -39,9 +39,12 @@ export function nearFire(origin, dir, flameHeight, p) {
   // 두 직선이 가장 가까운 곳의 기둥 쪽 높이. 나란하면 반직선이 시작하는 높이로 둔다
   let s = denom > 1e-9 ? (origin[1] - dir[1] * along) / denom : origin[1]
   s = Math.min(top, Math.max(0, s))
-  const depth = Math.max(0, s * dir[1] - along) // 기둥의 그 점에 가장 가까운 반직선 위의 점
-  const dist = Math.hypot(origin[0] + dir[0] * depth, origin[1] + dir[1] * depth - s, origin[2] + dir[2] * depth)
-  return { dist, depth }
+  let depth = Math.max(0, s * dir[1] - along) // 기둥의 그 점에 가장 가까운 반직선 위의 점
+  // 그 전에 땅에 닿으면 땅을 가리킨 것이다. 닿은 자리에서 잰다(낮은 카메라에서 불 앞의 맨땅이 불 위가 되지 않게)
+  if (dir[1] < 0 && origin[1] > 0) depth = Math.min(depth, -origin[1] / dir[1])
+  const at = [origin[0] + dir[0] * depth, origin[1] + dir[1] * depth, origin[2] + dir[2] * depth]
+  s = Math.min(top, Math.max(0, at[1])) // 반직선을 자른 뒤에는 기둥 쪽도 다시 고른다
+  return { dist: Math.hypot(at[0], at[1] - s, at[2]), depth }
 }
 
 // 화면에서 불에 겹쳐 놓았는가

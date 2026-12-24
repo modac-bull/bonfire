@@ -49,7 +49,6 @@ export function attachInput(ctx, tracker) {
   const drag = createDragTracker(params)
   let hand = null // 쥐고 있는 물체 { moveTo, drop, tap, cancel }
   let grabDepth = 0 // 집는 순간 물체까지의 거리
-  let holdOff = false // 취소된 뒤에는 다음에 떼거나 누를 때까지 카메라를 켜지 않는다
 
   function aim(e) {
     const rect = canvas.getBoundingClientRect()
@@ -75,23 +74,28 @@ export function attachInput(ctx, tracker) {
   const flameHeight = () => flameShape(flameOf(fire, params), params).height
   const isOver = (ray) => overFire(ray.origin.toArray(), ray.direction.toArray(), flameHeight(), params)
 
-  canvas.addEventListener('pointerdown', (e) => {
+  // 잡는 단계에서 듣는다. OrbitControls보다 먼저 받아, 물체를 집은 누름은 넘겨주지 않는다
+  function down(e) {
     if (!e.isPrimary || e.button !== 0) return
-    holdOff = false
     const picked = pick(aim(e))
     const now = performance.now() / 1000
     if (picked && picked !== 'ember') {
       hand = picked.source.grab(picked.hit.point)
       grabDepth = picked.hit.distance
       drag.down(e.clientX, e.clientY, true)
-      // OrbitControls는 이 이벤트를 먼저 받아 회전을 시작했다. 꺼 두면 움직여도 돌지 않는다
+      // OrbitControls가 이 누름으로 회전을 시작하지 않게 한다. 시작했다면 취소 뒤에도 그 상태가 남는다
+      e.stopImmediatePropagation()
       controls.enabled = false
+      try {
+        canvas.setPointerCapture(e.pointerId) // 창 밖으로 나가도 따라온다
+      } catch {} // 이미 사라진 포인터
       canvas.style.cursor = 'grabbing'
     } else {
       drag.down(e.clientX, e.clientY, false)
     }
     tracker.down(e.clientX, e.clientY, now, picked === 'ember')
-  })
+  }
+  canvas.addEventListener('pointerdown', down, { capture: true })
 
   canvas.addEventListener('pointermove', (e) => {
     if (!e.isPrimary) return
@@ -111,7 +115,6 @@ export function attachInput(ctx, tracker) {
   function up(e) {
     if (e.isPrimary === false) return
     tracker.up()
-    holdOff = false
     const result = drag.up()
     if (!result) return
     const released = hand
@@ -127,7 +130,6 @@ export function attachInput(ctx, tracker) {
     if (!drag.cancel()) return
     hand.cancel()
     hand = null
-    holdOff = true
     canvas.style.cursor = ''
   }
 
@@ -144,5 +146,5 @@ export function attachInput(ctx, tracker) {
     if (action === 'toggle-ui') document.body.classList.toggle('ui-hidden')
   })
 
-  return { dragging: () => drag.state !== 'idle' || holdOff, cancel }
+  return { dragging: () => drag.state !== 'idle', cancel }
 }

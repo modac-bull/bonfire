@@ -143,3 +143,24 @@ test('세로로 긴 화면에서는 폭이 화면의 30%를 넘지 않게 작아
   assert.ok((pose.x - p.noteWidth / 2) / visW >= -0.5)
   assert.ok((pose.y - p.noteHeight / 2) / visH >= -0.5)
 })
+
+test('낮은 카메라에서 불 앞의 맨땅은 불 위가 아니다', () => {
+  const low = [0, 0.51, 3.2] // 거의 수평으로 본다
+  assert.equal(overFire(low, aim(low, [0, 0, 1.5]), 0.6, p), false) // 돌 바깥의 땅
+  assert.equal(overFire(low, aim(low, [0, 0, 0.8]), 0.6, p), false) // 돌이 놓인 곳
+  assert.equal(overFire(low, aim(low, [0, 0, 0.3]), 0.6, p), true) // 숯이 있는 곳
+  assert.equal(overFire(low, aim(low, [0, 0.3, 0]), 0.6, p), true) // 불꽃
+})
+
+test('땅을 가리키면 끄는 물체는 그 땅 위에 있다', () => {
+  const low = [0, 0.51, 3.2]
+  const point = dragPoint(low, aim(low, [0, 0, 0.3]), 1, 0.6, p)
+  assert.ok(Math.abs(point[2] - 0.3) < 1e-9)
+  assert.equal(point[1], p.dragMinY)
+})
+
+test('반직선이 기둥을 등지고 시작해도 가장 가까운 거리를 낸다', () => {
+  const n = nearFire([0.4, 1.0, 0], [Math.SQRT1_2, Math.SQRT1_2, 0], 0.6, p)
+  assert.ok(Math.abs(n.dist - 0.4) < 1e-9, `dist ${n.dist}`)
+  assert.equal(n.depth, 0)
+})
