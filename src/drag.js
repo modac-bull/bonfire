@@ -67,5 +67,5 @@ export function holdPose(aspect, fovDeg, p) {
   if (widthShare > h.maxWidth) distance *= widthShare / h.maxWidth // 세로로 긴 화면: 더 멀리 둬 작게 보이게
   const visH = distance * tan
   const visW = visH * aspect
-  return { x: visW * (0.5 - h.right) - p.noteWidth / 2, y: visH * (h.bottom - 0.5) + p.noteHeight / 2, z: -distance }
+  return { x: visW * (h.left - 0.5) + p.noteWidth / 2, y: visH * (h.bottom - 0.5) + p.noteHeight / 2, z: -distance }
 }

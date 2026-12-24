@@ -104,7 +104,7 @@ ctx.resetSave = () => {
 }
 document.querySelector('#btn-log').addEventListener('click', () => logs.throwLog())
 const notes = createNotes(ctx)
-wireNoteDialog(params, (text) => notes.burn(text))
+wireNoteDialog(params, notes, () => input.cancel())
 
 const tracker = createPressTracker(params)
 const input = attachInput(ctx, tracker)

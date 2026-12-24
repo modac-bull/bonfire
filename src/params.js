@@ -129,7 +129,8 @@ export const params = {
   dragMinY: 0.12, // 끄는 물체가 이보다 낮아지지 않는다
   dragFollowSec: 0.08, // 끄는 물체가 포인터를 따라오는 시간
   returnSec: 0.3, // 불 밖에 놓았을 때 돌아가는 시간
-  noteHold: { height: 0.34, right: 0.03, bottom: 0.05, maxWidth: 0.3 }, // 손에 든 쪽지의 크기와 자리(화면에 대한 비율)
+  // 손에 든 쪽지의 크기와 자리(화면에 대한 비율). 왼쪽 아래다. 오른쪽은 조절 패널이 가린다
+  noteHold: { height: 0.34, left: 0.03, bottom: 0.05, maxWidth: 0.3 },
 
   // 장작
   pilePosition: [-1.1, -0.35], // 장작더미의 자리(x, z). 처음 카메라에서 왼쪽 뒤다. 불빛을 받은 면이 카메라 쪽에서 보인다
@@ -174,9 +175,9 @@ export const params = {
   noteMaxChars: 300,
   noteWidth: 0.3,
   noteHeight: 0.38,
-  noteShowDistance: 1.0,
-  noteShowSec: 1.0,
-  noteFlySec: 1.5,
+  noteFlySec: 1.5, // 한 번 눌러 넣을 때 날아가는 시간
+  noteDropFlySec: [0.2, 0.6], // 불 위에 놓았을 때 기대어 서기까지. 거리에 비례한다
+  noteOverGlow: 0.6, // 불 위에 들고 있을 때 종이가 더 밝아지는 정도
   notePaper: '#efe6d2',
   noteInk: '#2a2420',
   noteLit: [0.35, 0.45], // 종이 밝기: 어두울 때, 불꽃이 더하는 만큼

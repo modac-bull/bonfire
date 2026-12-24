@@ -128,8 +128,8 @@ test('손에 든 쪽지는 가로 화면에서 불을 가리지 않는다', () =
   const left = (pose.x - p.noteWidth / 2) / visW // 화면 가운데에서, 화면 폭에 대한 비율
   const right = (pose.x + p.noteWidth / 2) / visW
   const bottom = (pose.y - p.noteHeight / 2) / visH
-  assert.ok(left > 0.2, `왼쪽 끝 ${left}`)
-  assert.ok(Math.abs(right - (0.5 - p.noteHold.right)) < 1e-9)
+  assert.ok(right < -0.2, `오른쪽 끝 ${right}`) // 불은 가운데 ±20% 안에 있다
+  assert.ok(Math.abs(left - (p.noteHold.left - 0.5)) < 1e-9)
   assert.ok(Math.abs(bottom - (-0.5 + p.noteHold.bottom)) < 1e-9)
   assert.ok(Math.abs(p.noteHeight / visH - p.noteHold.height) < 1e-9)
 })
@@ -140,6 +140,6 @@ test('세로로 긴 화면에서는 폭이 화면의 30%를 넘지 않게 작아
   const visH = 2 * -pose.z * Math.tan((p.fov * Math.PI) / 360)
   const visW = visH * aspect
   assert.ok(p.noteWidth / visW <= p.noteHold.maxWidth + 1e-9)
-  assert.ok((pose.x + p.noteWidth / 2) / visW <= 0.5)
+  assert.ok((pose.x - p.noteWidth / 2) / visW >= -0.5)
   assert.ok((pose.y - p.noteHeight / 2) / visH >= -0.5)
 })
