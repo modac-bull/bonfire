@@ -7,7 +7,11 @@ export function createPanel(ctx, readout) {
   const { params, fire } = ctx
   const gui = new GUI({ title: '조절 패널', width: 320 })
   const slider = (folder, key, label) => folder.add(params, key, ...ranges[key]).name(label)
-  const preset = (folder, label, value) => folder.add({ run: () => setPower(fire, value(), params) }, 'run').name(label)
+  const power = (value) => {
+    setPower(fire, value, params)
+    ctx.logs.match()
+  }
+  const preset = (folder, label, value) => folder.add({ run: () => power(value()) }, 'run').name(label)
 
   const compare = gui.addFolder('확인')
   compare
@@ -15,7 +19,7 @@ export function createPanel(ctx, readout) {
     .name('화력')
     .decimals(2)
     .listen()
-    .onChange((value) => setPower(fire, value, params))
+    .onChange(power)
   preset(compare, '잉걸불', () => params.floor)
   preset(compare, '잔불', () => params.presetCalm)
   preset(compare, '활활', () => params.presetBlaze)
@@ -23,13 +27,13 @@ export function createPanel(ctx, readout) {
   compare.add(params, 'measureDraw').name('그리기 시간 재기')
   compare.add(readout, 'drawMs').name('그리기 시간(ms)').decimals(2).listen().disable()
 
-  const power = gui.addFolder('화력')
-  slider(power, 'halfLifeMin', '감쇠 반감기(분)')
-  slider(power, 'floor', '바닥값')
-  slider(power, 'logFuel', '장작 연료량')
-  slider(power, 'pileSpread', '오래된 장작이 먼저 타는 정도')
-  slider(power, 'igniteSec', '불붙는 시간(초)')
-  slider(power, 'reviveSec', '되살리는 시간(초)')
+  const powerFolder = gui.addFolder('화력')
+  slider(powerFolder, 'halfLifeMin', '감쇠 반감기(분)')
+  slider(powerFolder, 'floor', '바닥값')
+  slider(powerFolder, 'logFuel', '장작 연료량')
+  slider(powerFolder, 'pileSpread', '오래된 장작이 먼저 타는 정도')
+  slider(powerFolder, 'igniteSec', '불붙는 시간(초)')
+  slider(powerFolder, 'reviveSec', '되살리는 시간(초)')
 
   const flame = gui.addFolder('불꽃')
   slider(flame, 'flameSize', '크기')

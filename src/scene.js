@@ -2,7 +2,6 @@ import {
   CanvasTexture,
   CircleGeometry,
   Color,
-  CylinderGeometry,
   DodecahedronGeometry,
   Fog,
   Group,
@@ -13,19 +12,8 @@ import {
   PointLight,
   RepeatWrapping,
   SRGBColorSpace,
-  Vector3,
 } from 'three'
-
-// 씨앗이 고정된 난수. 새로 열 때마다 배치가 같아야 화면을 견줄 수 있다
-function mulberry32(seed) {
-  let a = seed
-  return () => {
-    a = (a + 0x6d2b79f5) | 0
-    let t = Math.imul(a ^ (a >>> 15), 1 | a)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
+import { mulberry32 } from './rand.js'
 
 // 숯의 빛나는 금. 검은 바탕에 밝은 금을 긋는다
 function createCrackTexture(rand) {
@@ -55,9 +43,36 @@ function createCrackTexture(rand) {
   return texture
 }
 
+// 나무껍질. 세로로 긴 어두운 줄무늬
+function createBarkTexture(rand) {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 256
+  const g = canvas.getContext('2d')
+  g.fillStyle = '#b9b0a6'
+  g.fillRect(0, 0, 256, 256)
+  for (let i = 0; i < 150; i++) {
+    const x = rand() * 256
+    let y = rand() * 256
+    g.strokeStyle = `rgba(20, 12, 6, ${0.15 + rand() * 0.5})`
+    g.lineWidth = 1 + rand() * 5
+    g.beginPath()
+    g.moveTo(x, y)
+    let dx = 0
+    for (let k = 0; k < 5; k++) {
+      dx += (rand() - 0.5) * 8
+      y += 12 + rand() * 30
+      g.lineTo(x + dx, y)
+    }
+    g.stroke()
+  }
+  const texture = new CanvasTexture(canvas)
+  texture.colorSpace = SRGBColorSpace
+  texture.wrapS = texture.wrapT = RepeatWrapping
+  return texture
+}
+
 const EMBER_LIGHT = new Color(0xff3a10)
 const BLAZE_LIGHT = new Color(0xff8a3a)
-const UP = new Vector3(0, 1, 0)
 
 export function createScene(ctx) {
   const { scene } = ctx
@@ -97,19 +112,6 @@ export function createScene(ctx) {
     emissiveIntensity: 0,
   })
 
-  // 장작 넷: 밑동은 원 위에, 윗동은 가운데 위에서 만난다
-  const logGeometry = new CylinderGeometry(0.055, 0.065, 0.62, 10)
-  const top = new Vector3(0, 0.42, 0)
-  for (let i = 0; i < 4; i++) {
-    const angle = (i / 4) * Math.PI * 2 + 0.4
-    const base = new Vector3(Math.cos(angle) * 0.24, 0.03, Math.sin(angle) * 0.24)
-    const tip = top.clone().add(new Vector3((rand() - 0.5) * 0.06, 0, (rand() - 0.5) * 0.06))
-    const log = new Mesh(logGeometry, emberMaterial)
-    log.position.copy(base).lerp(tip, 0.5)
-    log.quaternion.setFromUnitVectors(UP, tip.sub(base).normalize())
-    scene.add(log)
-  }
-
   const chunkGeometry = new IcosahedronGeometry(1, 0)
   for (let i = 0; i < 7; i++) {
     const angle = rand() * Math.PI * 2
@@ -137,5 +139,5 @@ export function createScene(ctx) {
     light.color.copy(EMBER_LIGHT).lerp(BLAZE_LIGHT, Math.min(flame, 1))
   }
 
-  return { update, emberMaterial }
+  return { update, emberMaterial, barkTexture: createBarkTexture(rand) }
 }

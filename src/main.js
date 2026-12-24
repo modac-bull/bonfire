@@ -45,7 +45,8 @@ const sound = (ctx.sound = createSound(params))
 addEventListener('pointerdown', () => sound.start(), { once: true })
 addEventListener('keydown', () => sound.start(), { once: true })
 
-const logs = createLogs(ctx)
+const logs = (ctx.logs = createLogs(ctx))
+logs.match()
 document.querySelector('#btn-log').addEventListener('click', () => logs.throwLog())
 const notes = createNotes(ctx)
 wireNoteDialog(params, (text) => notes.burn(text))
@@ -102,7 +103,7 @@ function tick(dtReal) {
   advance(fire, dtReal, params, blowing)
   blow += ((blowing ? 1 : 0) - blow) * (1 - Math.exp(-dt / 0.25))
   const flame = flameOf(fire, params)
-  const frame = { time: clock.time, dt, dtReal, flame, ...flameShape(flame, params), blow, params }
+  const frame = { time: clock.time, dt, dtReal, flame, ...flameShape(flame, params), blow, blowing, params }
   updateShared(frame)
   world.update(frame)
   sparks.update(frame)

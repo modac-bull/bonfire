@@ -78,6 +78,40 @@ export const params = {
 
   // 장작
   logFlySec: 0.6,
+  logSmoothSec: 1.5, // 탄 정도가 화면에 반영되는 시간
+  landSparks: 24, // 장작이 얹힐 때 튀는 불티 수와 속도
+  landSparkSpeed: 1.4,
+  twigDropSec: 0.3, // 잔가지가 위에서 내려와 얹히는 시간과 높이
+  twigDropHeight: 0.25,
+  // 모양과 자세의 범위, 타면서 바뀌는 비율. src/logshape.js가 읽는다
+  log: {
+    wood: { radius: [0.04, 0.075], length: [0.45, 0.7], taper: [0.8, 1.0], bend: [0, 0.03], wobble: 0.08 },
+    twig: { radius: [0.01, 0.018], length: [0.24, 0.4], taper: [0.5, 0.8], bend: [0.01, 0.05], wobble: 0.15 },
+    tint: [0.8, 1.2], // 껍질 색의 밝기 배율
+    bark: '#3b2a1d',
+    charred: '#050403',
+    angleStep: 2.39996323, // 황금각(라디안)
+    angleJitter: 0.3,
+    leanShare: 0.6, // 기댄 것
+    crossShare: 0.25, // 걸친 것. 나머지는 누운 것
+    leanBase: [0.2, 0.3],
+    leanTipOff: 0.05,
+    leanTipY: [0.28, 0.42],
+    crossY: [0.1, 0.2],
+    crossTilt: 0.02,
+    crossOff: 0.08,
+    flatOff: [0.05, 0.12],
+    twigTipY: [0.15, 0.22],
+    lieRadius: 0.18,
+    thinAtEnd: 0.5,
+    shortAtEnd: 0.3,
+    slumpFrom: 0.45,
+    slumpTo: 0.85,
+    charAt: 0.6,
+    glowFrom: 0.15,
+    glowTo: 0.7,
+    vanishFrom: 0.9,
+  },
 
   // 쪽지
   noteMaxChars: 300,

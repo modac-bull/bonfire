@@ -1,77 +1,173 @@
 import { Color, CylinderGeometry, Mesh, Quaternion, Vector3 } from 'three'
 import { addFuel } from './firepower.js'
+import { burnLook, describeLog } from './logshape.js'
+import { burnDown, fillUp, fuelLeft, twigShares } from './pile.js'
+import { mulberry32 } from './rand.js'
 
 const UP = new Vector3(0, 1, 0)
-const CHARRED = new Color(0x050403)
-const OLD = { burnMin: 3, fadeSec: 10 }
+const SPIN = new Vector3(1, 0, 0.3).normalize()
 
-// 던져 넣는 장작. 날아와 얹히고, 타면서 검어지고, 사라진다
+// 씨앗이 정한 모양대로 원기둥의 꼭짓점을 옮긴다. 밑동이 아래(y 작은 쪽)다
+function buildGeometry(d) {
+  const rings = 6
+  const geometry = new CylinderGeometry(1, 1, 1, 10, rings)
+  const rand = mulberry32(Math.floor(d.wobble * 4294967296))
+  const lump = Array.from({ length: rings + 1 }, () => 1 + (rand() * 2 - 1) * d.wobbleAmount)
+  const position = geometry.attributes.position
+  for (let i = 0; i < position.count; i++) {
+    const t = position.getY(i) + 0.5 // 0 밑동, 1 윗동
+    const r = d.radius * (1 + (d.taper - 1) * t) * lump[Math.round(t * rings)]
+    position.setXYZ(i, position.getX(i) * r + d.bend * Math.sin(Math.PI * t), (t - 0.5) * d.length, position.getZ(i) * r)
+  }
+  geometry.computeVertexNormals()
+  return geometry
+}
+
+// 장작 더미. 날아와 얹히고, 화력을 따라 가늘어지고 내려앉고 사라진다
 export function createLogs(ctx) {
   const { scene, camera, params, fire } = ctx
-  const geometry = new CylinderGeometry(0.05, 0.06, 0.55, 10)
-  const logs = []
+  const list = [] // 더미. src/pile.js의 항목에 화면용 view를 붙인 것
+  const flying = []
+  const bark = new Color()
+  const charred = new Color()
+  const a = new Vector3()
+  const b = new Vector3()
+  let seq = 0
 
-  function throwLog() {
+  function createView(seed, kind) {
+    const d = describeLog(seed, kind, params)
     const material = ctx.world.emberMaterial.clone()
-    const mesh = new Mesh(geometry, material)
-    const angle = Math.random() * Math.PI * 2
-    const base = new Vector3(Math.cos(angle) * 0.3, 0.04, Math.sin(angle) * 0.3)
-    const tip = new Vector3((Math.random() - 0.5) * 0.08, 0.38, (Math.random() - 0.5) * 0.08)
-    const log = {
+    material.map = ctx.world.barkTexture
+    const mesh = new Mesh(buildGeometry(d), material)
+    const base = new Vector3(...d.stand.base)
+    const tip = new Vector3(...d.stand.tip)
+    const lieBase = new Vector3(...d.lie.base)
+    const lieTip = new Vector3(...d.lie.tip)
+    scene.add(mesh)
+    return {
+      d,
       mesh,
       material,
-      baseColor: material.color.clone(),
-      from: camera.position.clone().multiplyScalar(0.5).add(new Vector3(0, 0.9, 0)),
-      to: base.clone().lerp(tip, 0.5),
-      fromQuat: new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0.3).normalize(), Math.random() * 6.28),
-      toQuat: new Quaternion().setFromUnitVectors(UP, tip.sub(base).normalize()),
-      flying: true,
-      age: 0, // 날아가는 동안은 난 시간, 얹힌 뒤에는 탄 시간(초)
+      base,
+      half: tip.clone().sub(base).multiplyScalar(0.5), // 밑동에서 가운데까지
+      standQuat: new Quaternion().setFromUnitVectors(UP, tip.clone().sub(base).normalize()),
+      lieMid: lieBase.clone().lerp(lieTip, 0.5),
+      lieQuat: new Quaternion().setFromUnitVectors(UP, lieTip.clone().sub(lieBase).normalize()),
+      bShown: 0,
+      drop: 0, // 위에서 내려오는 중이면 남은 시간(초)
     }
-    mesh.position.copy(log.from)
-    scene.add(mesh)
-    logs.push(log)
   }
 
-  function land(log) {
-    log.flying = false
-    addFuel(fire, params.logFuel, params)
-    ctx.sparks.burst(24, log.to, 1.4)
+  const burnt = (log) => (log.full > 0 ? 1 - log.left / log.full : 1)
+
+  function place(view) {
+    const look = burnLook(view.bShown, params)
+    // 밑동이 바닥에서 뜨지 않게, 짧아질 때 밑동 쪽으로 줄어든다
+    a.copy(view.base).addScaledVector(view.half, look.long)
+    view.mesh.position.lerpVectors(a, view.lieMid, look.slump)
+    if (view.drop > 0) view.mesh.position.y += params.twigDropHeight * (view.drop / params.twigDropSec) ** 2
+    view.mesh.quaternion.slerpQuaternions(view.standQuat, view.lieQuat, look.slump)
+    view.mesh.scale.set(look.thick * look.scale, look.long * look.scale, look.thick * look.scale)
+    bark.set(params.log.bark).multiplyScalar(view.d.tint)
+    view.material.color.copy(bark).lerp(charred.set(params.log.charred), look.char)
+    view.material.emissiveIntensity = ctx.world.emberMaterial.emissiveIntensity * look.glow
+  }
+
+  function discard(view) {
+    scene.remove(view.mesh)
+    view.mesh.geometry.dispose()
+    view.material.dispose()
+  }
+
+  // 더미에 넣는다. settled면 지금 탄 정도 그대로 바로 놓인다
+  function add(entry, view, settled) {
+    entry.view = view ?? createView(entry.seed, entry.kind)
+    if (settled) entry.view.bShown = burnt(entry)
+    list.push(entry)
+    place(entry.view)
+    return entry
+  }
+
+  function throwLog() {
+    const view = createView(seq++, 'log')
+    const to = view.base.clone().add(view.half)
+    flying.push({
+      view,
+      from: camera.position.clone().multiplyScalar(0.5).add(new Vector3(0, 0.9, 0)),
+      to,
+      fromQuat: new Quaternion().setFromAxisAngle(SPIN, Math.random() * 6.28),
+      age: 0,
+    })
+    view.mesh.position.copy(flying.at(-1).from)
+    bark.set(params.log.bark).multiplyScalar(view.d.tint)
+    view.material.color.copy(bark)
+    view.material.emissiveIntensity = 0
+  }
+
+  function land(flight) {
+    const share = Math.max(addFuel(fire, params.logFuel, params), params.logFuelMin)
+    add({ seed: flight.view.d.seed, kind: 'log', full: share, left: share }, flight.view, false)
+    ctx.sparks.burst(params.landSparks, flight.to, params.landSparkSpeed)
     ctx.sound.thud()
   }
 
-  function update(frame) {
-    const burnSec = OLD.burnMin * 60
-    const fadeSec = Math.min(OLD.fadeSec, burnSec)
-    for (let i = logs.length - 1; i >= 0; i--) {
-      const log = logs[i]
-      log.age += frame.dtReal
-      if (log.flying) {
-        const t = log.age / params.logFlySec
-        if (t < 1) {
-          log.mesh.position.lerpVectors(log.from, log.to, t)
-          log.mesh.position.y += 0.5 * Math.sin(Math.PI * t)
-          log.mesh.quaternion.slerpQuaternions(log.fromQuat, log.toQuat, t)
-          continue
-        }
-        log.age -= params.logFlySec // 한 프레임이 길어도 남은 시간은 타는 데 쓴다
-        land(log)
-      }
-      if (log.age >= burnSec) {
-        scene.remove(log.mesh)
-        log.material.dispose()
-        logs.splice(i, 1)
-        continue
-      }
-      const k = log.age / burnSec
-      const fade = Math.min(1, (burnSec - log.age) / fadeSec)
-      log.mesh.position.copy(log.to)
-      log.mesh.quaternion.copy(log.toQuat)
-      log.mesh.scale.setScalar((1 - 0.2 * k) * fade)
-      log.material.color.copy(log.baseColor).lerp(CHARRED, k)
-      log.material.emissiveIntensity = ctx.world.emberMaterial.emissiveIntensity * (1 - 0.7 * k)
+  // 되살리기: 모자란 만큼 잔가지 셋을 얹는다
+  function addTwigs() {
+    for (const share of twigShares(list, params)) {
+      const entry = add({ seed: seq++, kind: 'twig', full: share, left: share }, null, false)
+      entry.view.drop = params.twigDropSec
     }
   }
 
-  return { throwLog, update, count: () => logs.length }
+  // 조절 패널이 화력을 바꿨을 때와 처음 열 때: 넘치면 덜고 모자라면 채운다
+  function match() {
+    const x = fuelLeft(fire, params)
+    burnDown(list, x, params)
+    const before = list.length
+    const fresh = []
+    seq = fillUp(fresh, x - list.reduce((sum, log) => sum + log.left, 0), params, seq)
+    for (const entry of fresh) add(entry, null, true)
+    return list.length - before
+  }
+
+  // 저장에서 읽은 더미를 그 모습 그대로 놓는다
+  function load(entries) {
+    for (const { seed, kind, full, left } of entries) add({ seed, kind, full, left }, null, true)
+    seq = entries.length ? Math.max(...entries.map((entry) => entry.seed)) + 1 : Date.now() % 100000
+  }
+
+  function update(frame) {
+    if (!frame.blowing) burnDown(list, fuelLeft(fire, params), params)
+
+    for (let i = flying.length - 1; i >= 0; i--) {
+      const flight = flying[i]
+      flight.age += frame.dtReal
+      const t = flight.age / params.logFlySec
+      if (t < 1) {
+        const mesh = flight.view.mesh
+        mesh.position.lerpVectors(flight.from, flight.to, t)
+        mesh.position.y += 0.5 * Math.sin(Math.PI * t)
+        mesh.quaternion.slerpQuaternions(flight.fromQuat, flight.view.standQuat, t)
+        continue
+      }
+      flying.splice(i, 1)
+      land(flight)
+    }
+
+    const ease = 1 - Math.exp(-frame.dtReal / params.logSmoothSec)
+    for (let i = list.length - 1; i >= 0; i--) {
+      const log = list[i]
+      const view = log.view
+      view.bShown += (burnt(log) - view.bShown) * ease
+      view.drop = Math.max(0, view.drop - frame.dtReal)
+      if (log.left === 0 && view.bShown > 0.995) {
+        discard(view)
+        list.splice(i, 1)
+        continue
+      }
+      place(view)
+    }
+  }
+
+  return { throwLog, addTwigs, match, load, update, list, count: () => list.length + flying.length }
 }
