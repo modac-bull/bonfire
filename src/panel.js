@@ -26,6 +26,7 @@ export function createPanel(ctx, readout) {
   compare.add(params, 'freezeDecay').name('감쇠 멈춤')
   compare.add(params, 'measureDraw').name('그리기 시간 재기')
   compare.add(readout, 'drawMs').name('그리기 시간(ms)').decimals(2).listen().disable()
+  compare.add({ run: () => ctx.resetSave() }, 'run').name('저장 지우고 새로 시작')
 
   const powerFolder = gui.addFolder('화력')
   slider(powerFolder, 'halfLifeMin', '감쇠 반감기(분)')

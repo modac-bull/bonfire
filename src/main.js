@@ -13,6 +13,7 @@ import { createLogs } from './logs.js'
 import { createNotes, wireNoteDialog } from './note.js'
 import { createPanel } from './panel.js'
 import { advance, createFire, flameOf, flameShape } from './firepower.js'
+import { SAVE_KEY, decode, elapsedSec, encode } from './save.js'
 
 const canvas = document.querySelector('#scene')
 const renderer = new WebGLRenderer({ canvas, antialias: true, outputBufferType: HalfFloatType })
@@ -46,7 +47,39 @@ addEventListener('pointerdown', () => sound.start(), { once: true })
 addEventListener('keydown', () => sound.start(), { once: true })
 
 const logs = (ctx.logs = createLogs(ctx))
-logs.match()
+
+// 닫았다 열면 지난 시간만큼 잦아든 모습으로 시작한다. 저장이 없거나 못 읽으면 처음 상태다
+let saved = null
+try {
+  saved = decode(localStorage.getItem(SAVE_KEY))
+} catch {} // 저장소를 쓸 수 없으면 저장 없이 돈다
+if (saved) {
+  fire.power = MathUtils.clamp(saved.power, params.floor, params.maxPower)
+  fire.pending = saved.pending
+  advance(fire, elapsedSec(saved.at, Date.now()), params)
+  logs.load(saved.logs) // 덜어 내기만 하고 채우지 않는다
+} else {
+  logs.match()
+}
+
+let saving = true
+let savedAt = 0 // 마지막으로 저장한 때(performance.now, 밀리초)
+function save() {
+  if (!saving) return
+  savedAt = performance.now()
+  try {
+    localStorage.setItem(SAVE_KEY, encode(fire, logs.list, Date.now()))
+  } catch {}
+}
+addEventListener('pagehide', save)
+document.addEventListener('visibilitychange', () => document.hidden && save())
+ctx.resetSave = () => {
+  saving = false // 떠나면서 다시 저장하지 않게
+  try {
+    localStorage.removeItem(SAVE_KEY)
+  } catch {}
+  location.reload()
+}
 document.querySelector('#btn-log').addEventListener('click', () => logs.throwLog())
 const notes = createNotes(ctx)
 wireNoteDialog(params, (text) => notes.burn(text))
@@ -122,6 +155,7 @@ function tick(dtReal) {
   renderer.render(scene, camera)
   measureDraw(t0)
   readout.power = fire.power
+  if (performance.now() - savedAt >= params.saveEverySec * 1000) save()
 }
 
 renderer.setAnimationLoop((ms) => {
@@ -130,4 +164,4 @@ renderer.setAnimationLoop((ms) => {
   tick(dtReal)
 })
 
-if (import.meta.env.DEV) window.__bonfire = { params, fire, clock, readout, renderer, scene, camera, controls, flames, world, sparks, sound, tracker, logs, notes, gui, step: tick }
+if (import.meta.env.DEV) window.__bonfire = { params, fire, clock, readout, renderer, scene, camera, controls, flames, world, sparks, sound, tracker, logs, notes, gui, step: tick, save, stopSaving: () => (saving = false) }

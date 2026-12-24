@@ -153,6 +153,9 @@ export const params = {
     colors: ['#3a3632', '#45403a', '#2f2c2a'],
   },
 
+  // 저장
+  saveEverySec: 5,
+
   // 한도
   maxPixelRatio: 2,
   maxVisualDt: 0.1,

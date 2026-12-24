@@ -132,9 +132,11 @@ export function createLogs(ctx) {
     return list.length - before
   }
 
-  // 저장에서 읽은 더미를 그 모습 그대로 놓는다
+  // 저장에서 읽은 더미를 지금 화력에 맞춰 덜어 낸 모습으로 바로 놓는다. 채우지는 않는다
   function load(entries) {
-    for (const { seed, kind, full, left } of entries) add({ seed, kind, full, left }, null, true)
+    const kept = entries.map(({ seed, kind, full, left }) => ({ seed, kind, full, left }))
+    burnDown(kept, fuelLeft(fire, params), params)
+    for (const entry of kept) if (entry.left > 0) add(entry, null, true)
     seq = entries.length ? Math.max(...entries.map((entry) => entry.seed)) + 1 : Date.now() % 100000
   }
 
