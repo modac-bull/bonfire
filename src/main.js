@@ -159,7 +159,7 @@ const readout = { power: 0, drawMs: 0, mode: '' }
 let blow = 0 // 입김 세기 0~1
 let wasBlowing = false
 
-ctx.openRecords = wireRecordList(ctx, () => input.cancel()).open
+wireRecordList(ctx, () => input.cancel())
 
 const gui = createPanel(ctx, readout)
 

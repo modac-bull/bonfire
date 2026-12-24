@@ -154,3 +154,8 @@ button:hover {
   font-size: 13px;
   color: rgba(233, 220, 203, 0.7);
 }
+
+/* display를 정한 요소에도 hidden이 듣게 한다 */
+[hidden] {
+  display: none !important;
+}

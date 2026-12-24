@@ -8,7 +8,20 @@ export function wireRecordList(ctx, cancelDrag) {
   const note = document.querySelector('#records-note')
   const empty = document.querySelector('#records-empty')
   const broken = document.querySelector('#records-broken')
+  const opener = document.querySelector('#btn-records')
   let armed = null // 한 번 눌린 지우기 단추
+
+  // 여는 단추는 기록이 있을 때만 보인다
+  const refresh = () => (opener.hidden = ctx.records.list().length === 0)
+  for (const name of ['add', 'clearAll']) {
+    const run = ctx.records[name]
+    ctx.records[name] = (...args) => {
+      run(...args)
+      refresh()
+    }
+  }
+  addEventListener('storage', refresh) // 다른 창에서 태우거나 지웠다
+  refresh()
 
   const disarm = () => {
     if (armed) armed.textContent = '지우기'
@@ -61,14 +74,13 @@ export function wireRecordList(ctx, cancelDrag) {
     if (e.target === dialog) dialog.close() // 창 바깥
     else if (e.target !== armed) disarm()
   })
-  dialog.addEventListener('close', () => list.replaceChildren())
-
-  return {
-    open() {
-      if (dialog.open) return
-      cancelDrag()
-      render()
-      dialog.showModal()
-    },
-  }
+  dialog.addEventListener('close', () => {
+    list.replaceChildren()
+    refresh()
+  })
+  opener.addEventListener('click', () => {
+    cancelDrag()
+    render()
+    dialog.showModal()
+  })
 }

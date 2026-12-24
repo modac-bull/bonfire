@@ -2,8 +2,7 @@ import { Raycaster, Sphere, Vector2, Vector3 } from 'three'
 import { createDragTracker, dragPoint, overFire } from './drag.js'
 import { flameOf, flameShape } from './firepower.js'
 
-// 누르기 판정. 순수하다. 숯을 누르고 holdSec 동안 dragSlopPx 넘게 움직이지 않으면 입김이다.
-// 그 전에 떼면 짧게 누른 것('tap')이고 기록 목록을 연다
+// 길게 누르기 판정. 순수하다. 숯을 누르고 holdSec 동안 dragSlopPx 넘게 움직이지 않으면 입김이다
 export function createPressTracker(p) {
   let x0 = 0
   let y0 = 0
@@ -22,14 +21,7 @@ export function createPressTracker(p) {
     tick(t) {
       if (tracker.state === 'pending' && t - t0 >= p.holdSec) tracker.state = 'blowing'
     },
-    // 뗐다. 짧게 누른 것이면 'tap'. tick이 늦어 아직 pending이어도 오래 누른 것은 아니다
-    up(t) {
-      const tap = tracker.state === 'pending' && t - t0 < p.holdSec
-      tracker.state = 'idle'
-      return tap ? 'tap' : null
-    },
-    // 놓기가 아니다(창이 가려짐, 두 번째 손가락)
-    cancel() {
+    up() {
       tracker.state = 'idle'
     },
   }
@@ -79,15 +71,12 @@ export function attachInput(ctx, tracker) {
     return emberAt < Infinity ? 'ember' : null
   }
 
-  // 재가 있으면 목록을 열 수 있다. 재의 저장이 망가져 0이어도 기록이 있으면 닿을 수 있어야 한다
-  const canOpen = () => ctx.ash.amount() > 0 || ctx.records.list().length > 0
-
   const flameHeight = () => flameShape(flameOf(fire, params), params).height
   const isOver = (ray) => overFire(ray.origin.toArray(), ray.direction.toArray(), flameHeight(), params)
 
   // 잡는 단계에서 듣는다. OrbitControls보다 먼저 받아, 물체를 집은 누름은 넘겨주지 않는다
   function down(e) {
-    if (!e.isPrimary) tracker.cancel() // 두 손가락 확대는 누르기가 아니다
+    if (!e.isPrimary) tracker.up() // 두 손가락 확대는 입김이 아니다
     if (!e.isPrimary || e.button !== 0) return
     const picked = pick(aim(e))
     const now = performance.now() / 1000
@@ -114,8 +103,7 @@ export function attachInput(ctx, tracker) {
     tracker.move(e.clientX, e.clientY)
     if (drag.state === 'idle') {
       const picked = pick(aim(e))
-      // 재가 있으면 화로를 눌러 기록 목록을 열 수 있다
-      canvas.style.cursor = !picked ? '' : picked !== 'ember' ? 'grab' : canOpen() ? 'pointer' : ''
+      canvas.style.cursor = picked && picked !== 'ember' ? 'grab' : ''
       return
     }
     drag.move(e.clientX, e.clientY)
@@ -127,9 +115,8 @@ export function attachInput(ctx, tracker) {
 
   function up(e) {
     if (e.isPrimary === false) return
-    const press = tracker.up(performance.now() / 1000)
+    tracker.up()
     const result = drag.up()
-    if (press === 'tap' && !result && canOpen()) ctx.openRecords()
     if (!result) return
     const released = hand
     hand = null
@@ -140,7 +127,7 @@ export function attachInput(ctx, tracker) {
 
   // 놓기가 아니다. 쥐고 있던 물체는 제자리로 돌아간다
   function cancel() {
-    tracker.cancel()
+    tracker.up()
     if (!drag.cancel()) return
     hand.cancel()
     hand = null
