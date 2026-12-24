@@ -161,6 +161,15 @@ let wasBlowing = false
 
 wireRecordList(ctx, () => input.cancel())
 
+// 조작 안내. 스스로 뜨지 않는다
+const help = document.querySelector('#help-dialog')
+document.querySelector('#btn-help').addEventListener('click', () => {
+  input.cancel()
+  help.showModal()
+})
+document.querySelector('#help-close').addEventListener('click', () => help.close())
+help.addEventListener('click', (e) => e.target === help && help.close()) // 창 바깥
+
 const gui = createPanel(ctx, readout)
 
 const px = new Uint8Array(4)

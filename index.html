@@ -12,6 +12,7 @@
       <button id="btn-log" type="button">장작 넣기</button>
       <button id="btn-note" type="button">쪽지 쓰기</button>
       <button id="btn-records" type="button" hidden>태운 것</button>
+      <button id="btn-help" type="button" aria-label="조작 안내">?</button>
     </div>
     <dialog id="note-dialog">
       <form id="note-form" method="dialog">
@@ -34,6 +35,28 @@
         <ol id="records-list"></ol>
         <p id="records-empty" hidden>남은 기록이 없어요.</p>
         <p id="records-broken" hidden>읽지 못한 예전 기록이 있어요. <button type="button">지우기</button></p>
+      </div>
+    </dialog>
+    <dialog id="help-dialog" aria-labelledby="help-title">
+      <div class="records-box">
+        <header>
+          <h2 id="help-title">조작</h2>
+          <button id="help-close" type="button">닫기</button>
+        </header>
+        <dl>
+          <dt>둘러보기</dt>
+          <dd>빈 곳을 끌면 모닥불 둘레를 돕니다. 휠이나 두 손가락으로 가까이, 멀리 봅니다.</dd>
+          <dt>장작 넣기</dt>
+          <dd>장작더미에서 장작을 집어 불에 끌어다 놓습니다. '장작 넣기'를 눌러도 됩니다.</dd>
+          <dt>쪽지 태우기</dt>
+          <dd>'쪽지 쓰기'로 글을 쓰면 종이가 손에 들립니다. 불에 끌어다 놓거나 종이를 누르면 탑니다.</dd>
+          <dt>불 되살리기</dt>
+          <dd>숯을 길게 누르면 입김을 불어 불을 살립니다. 그대로 두어도 불은 꺼지지 않습니다.</dd>
+          <dt>태운 것</dt>
+          <dd>태운 쪽지는 이 기기에만 남습니다. '태운 것'에서 보고 지울 수 있습니다.</dd>
+          <dt>불만 보기</dt>
+          <dd>H 키를 누르면 단추가 사라집니다. 다시 누르면 돌아옵니다.</dd>
+        </dl>
       </div>
     </dialog>
     <script type="module" src="/src/main.js"></script>
