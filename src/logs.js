@@ -43,6 +43,7 @@ export function createLogs(ctx) {
     const tip = new Vector3(...d.stand.tip)
     const lieBase = new Vector3(...d.lie.base)
     const lieTip = new Vector3(...d.lie.tip)
+    mesh.receiveShadow = true // 불빛이 더미 안에 있어, 장작이 드리우면 바닥 절반이 검게 덮인다
     scene.add(mesh)
     return {
       d,

@@ -1,5 +1,5 @@
 // 조절할 수 있는 수치와 선택 전부. 다른 파일에 숫자를 흩어 두지 않는다.
-// 값의 뜻은 docs/superpowers/specs/2026-12-23-m0-fire-prototype-design.md
+// 값의 뜻은 docs/superpowers/specs/2026-12-23-m0-fire-prototype-design.md와 2026-12-24-m1-fire-design.md
 export const params = {
   // 확인
   freezeDecay: false,
@@ -62,6 +62,11 @@ export const params = {
   lightIntensity: 12,
   emberGlow: 1.5,
   blowEmberGlow: 1.5, // 입김을 불 때 숯이 더 빛나는 배율
+  shadows: true, // 불빛이 돌과 장작의 그림자를 드리운다
+  shadowMapSize: 1024,
+  shadowBias: -0.0005,
+  shadowNormalBias: 0.005,
+  shadowRadius: 4, // 그림자 가장자리의 부드러움
   skyIntensity: 1.2, // 밤하늘에서 내려오는 옅은 빛
   emberChunks: 14,
   emberRadius: 0.22,

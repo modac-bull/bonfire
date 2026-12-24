@@ -41,6 +41,7 @@ export function createStones(rand, p) {
     stone.scale.set(size * pick(c.width), size * height, size)
     stone.rotation.set((rand() * 2 - 1) * c.tilt, rand() * 6.28, (rand() * 2 - 1) * c.tilt)
     stone.position.set(Math.cos(angle) * ring, size * height * 0.4, Math.sin(angle) * ring) // 조금 묻힌다
+    stone.castShadow = stone.receiveShadow = true
     group.add(stone)
   }
 

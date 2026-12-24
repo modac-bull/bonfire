@@ -54,6 +54,7 @@ export function createPanel(ctx, readout) {
   slider(light, 'lightIntensity', '불빛 세기')
   slider(light, 'emberGlow', '숯 빛 세기')
   slider(light, 'exposure', '노출')
+  light.add(params, 'shadows').name('그림자')
   slider(light, 'fpsIdle', '쉴 때 초당 프레임')
   light.add(readout, 'mode').name('그리기 상태').listen().disable()
 

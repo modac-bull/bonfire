@@ -1,4 +1,4 @@
-import { ACESFilmicToneMapping, HalfFloatType, MathUtils, PerspectiveCamera, Scene, WebGLRenderer } from 'three'
+import { ACESFilmicToneMapping, HalfFloatType, MathUtils, PCFShadowMap, PerspectiveCamera, Scene, WebGLRenderer } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import './style.css'
 import { params } from './params.js'
@@ -19,6 +19,8 @@ import { SAVE_KEY, decode, elapsedSec, encode } from './save.js'
 const canvas = document.querySelector('#scene')
 const renderer = new WebGLRenderer({ canvas, antialias: true, outputBufferType: HalfFloatType })
 renderer.toneMapping = ACESFilmicToneMapping
+renderer.shadowMap.enabled = true
+renderer.shadowMap.type = PCFShadowMap // PCFSoftShadowMap은 0.188.0에서 경고가 난다
 
 const scene = new Scene()
 const camera = new PerspectiveCamera(params.fov, 1, 0.1, 50)

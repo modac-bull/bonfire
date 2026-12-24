@@ -81,6 +81,7 @@ export function createScene(ctx) {
 
   const ground = new Mesh(new CircleGeometry(30, 64), new MeshStandardMaterial({ color: 0x1b1410, roughness: 1, dithering: true }))
   ground.rotation.x = -Math.PI / 2
+  ground.receiveShadow = true
   scene.add(ground)
 
   const sky = new HemisphereLight(0x27344f, 0x000000, params.skyIntensity)
@@ -108,6 +109,7 @@ export function createScene(ctx) {
     chunk.position.set(Math.cos(angle) * ring, 0.03 + rand() * 0.03, Math.sin(angle) * ring)
     chunk.scale.setScalar(0.05 + rand() * 0.04)
     chunk.rotation.set(rand() * 6.28, rand() * 6.28, rand() * 6.28)
+    chunk.receiveShadow = true
     scene.add(chunk)
     const [slow, fast] = params.emberPulseSpeed
     chunks.push({ material, speed: slow + (fast - slow) * rand(), phase: rand() * 6.28 })
@@ -115,6 +117,12 @@ export function createScene(ctx) {
 
   const light = new PointLight(0xff7a2a, 0, 12, 2)
   light.name = 'fire'
+  light.shadow.mapSize.setScalar(params.shadowMapSize)
+  light.shadow.bias = params.shadowBias
+  light.shadow.normalBias = params.shadowNormalBias
+  light.shadow.radius = params.shadowRadius
+  light.shadow.camera.near = 0.05
+  light.shadow.camera.far = 12
   scene.add(light)
 
   function update(frame) {
@@ -127,6 +135,7 @@ export function createScene(ctx) {
     const flicker = 1 + params.sway * 0.25 * (Math.sin(t * 11.3) * 0.5 + Math.sin(t * 7.1 + 1.7) * 0.3 + Math.sin(t * 23.7 + 0.4) * 0.2)
     light.position.set(0, 0.35 + 0.3 * height, 0)
     light.intensity = params.lightIntensity * (0.04 + 0.96 * Math.min(flame, 1.5)) * flicker
+    if (light.castShadow !== params.shadows) light.castShadow = params.shadows
     light.color.copy(EMBER_LIGHT).lerp(BLAZE_LIGHT, Math.min(flame, 1))
   }
 
