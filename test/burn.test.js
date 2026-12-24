@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { params } from '../src/params.js'
 import { mulberry32 } from '../src/rand.js'
-import { burnPattern, burnSecOf, flareHit, flareStep, fuelOf } from '../src/burn.js'
+import { burnPattern, burnSecOf, flareHit, flareStep, fuelOf, pickVariant } from '../src/burn.js'
 
 const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} ≉ ${b}`)
 
@@ -56,8 +56,46 @@ test('반짝임은 시간이 지나면 잦아든다', () => {
 
 test('반짝임이 겹치면 큰 쪽을 쓴다', () => {
   const flare = { level: 0.5, color: null }
-  flareHit(flare, 'note', params)
-  assert.deepEqual(flare, { level: 1, color: '#ffe2a8' })
-  flareHit(flare, 'log', params)
-  assert.deepEqual(flare, { level: 1, color: '#ffe2a8' })
+  flareHit(flare, 1, '#7fc8ff')
+  assert.deepEqual(flare, { level: 1, color: '#7fc8ff' })
+  flareHit(flare, 0.5, null)
+  assert.deepEqual(flare, { level: 1, color: '#7fc8ff' })
+})
+
+test('쪽지의 변주는 다섯 가지이고 색, 연기, 소리를 모두 갖는다', () => {
+  const { variants } = params.burnables.note
+  assert.equal(variants.length, 5)
+  for (const v of variants) {
+    assert.match(v.flameColor, /^#[0-9a-f]{6}$/)
+    assert.match(v.smoke.color, /^#[0-9a-f]{6}$/)
+    assert.ok(v.smoke.amount > 0)
+    assert.ok(v.sound.from > 0 && v.sound.to > v.sound.from && v.sound.sec > 0)
+    assert.ok(v.name)
+  }
+  assert.equal(new Set(variants.map((v) => v.flameColor)).size, 5)
+})
+
+test('변주는 바로 앞의 것과 늘 다르고, 다섯 가지가 모두 나온다', () => {
+  const rand = mulberry32(3)
+  const seen = new Set()
+  let last = -1
+  for (let i = 0; i < 1000; i++) {
+    const v = pickVariant(rand, 5, last)
+    assert.ok(Number.isInteger(v) && v >= 0 && v < 5)
+    assert.notEqual(v, last)
+    seen.add(v)
+    last = v
+  }
+  assert.equal(seen.size, 5)
+})
+
+test('변주가 하나뿐이면 그 하나가 나온다', () => {
+  assert.equal(pickVariant(mulberry32(1), 1, 0), 0)
+  assert.equal(pickVariant(mulberry32(1), 1, -1), 0)
+})
+
+test('난수가 1에 아주 가까워도 변주 번호가 범위를 넘지 않는다', () => {
+  assert.equal(pickVariant(() => 0.9999999, 5, 4), 3)
+  assert.equal(pickVariant(() => 0.9999999, 5, -1), 4)
+  assert.equal(pickVariant(() => 0, 5, 0), 1)
 })

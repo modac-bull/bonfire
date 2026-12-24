@@ -1,5 +1,5 @@
-import { CanvasTexture, DoubleSide, Mesh, Object3D, PlaneGeometry, SRGBColorSpace, ShaderMaterial, Vector2, Vector3 } from 'three'
-import { burnPattern, burnSecOf, fuelOf } from './burn.js'
+import { CanvasTexture, Color, DoubleSide, Mesh, Object3D, PlaneGeometry, SRGBColorSpace, ShaderMaterial, Vector2, Vector3 } from 'three'
+import { burnPattern, burnSecOf, fuelOf, pickVariant } from './burn.js'
 import { holdPose } from './drag.js'
 import { COMMON_GLSL, FIRE_GLSL, shared } from './glsl.js'
 import { layoutNote, NOTE_BOX } from './notetext.js'
@@ -28,6 +28,7 @@ uniform float uGlow; // 불 위에 들고 있을 때 더 받는 불빛
 uniform vec2 uOrigin; // 불이 붙는 자리. 쪽지마다 다르다(src/burn.js의 burnPattern)
 uniform vec3 uShape; // 종이의 가로/세로, 번지는 치우침, 가장 먼 모서리까지의 거리
 uniform float uSeed;
+uniform vec3 uEdge; // 타는 선의 색. 변주마다 다르다
 varying vec2 vUv;
 void main() {
   // 불은 한 점에서 둥글게 번진다. reach는 그 점에서 0, 가장 먼 모서리에서 1이다
@@ -39,7 +40,7 @@ void main() {
   if (d < 0.0) discard;
   vec3 color = texture(tPaper, vUv).rgb * (uLit.x + uLit.y * min(uFlame, 1.0)) * (1.0 + uGlow);
   color *= mix(0.04, 1.0, smoothstep(0.02, 0.13, d)); // 그을린 띠
-  if (d < 0.02) color = fireRamp(0.8);               // 타는 선
+  if (d < 0.02) color = uEdge * uBrightness;         // 타는 선. 더 밝게 하면 하얗게 날아 색이 안 보인다
   gl_FragColor = vec4(color, 1.0);
 }
 `
@@ -71,6 +72,7 @@ export function createNotes(ctx) {
   const burning = [] // 불에 들어간 쪽지
   let hand = null // 손에 든 쪽지. 하나뿐이다
   let editing = false // 입력창에서 고치는 중이면 종이를 숨긴다
+  let lastVariant = -1
   const helper = new Object3D()
   const spot = new Vector3()
 
@@ -79,6 +81,10 @@ export function createNotes(ctx) {
     const texture = new CanvasTexture(canvas)
     texture.colorSpace = SRGBColorSpace
     const pattern = burnPattern(Math.random, aspect)
+    // 변주는 만들 때 정한다. 타기 전에는 어느 것인지 보이지 않는다
+    const { variants } = params.burnables.note
+    lastVariant = params.noteVariant >= 0 ? Math.min(params.noteVariant, variants.length - 1) : pickVariant(Math.random, variants.length, lastVariant)
+    const variant = variants[lastVariant]
     const uniforms = {
       ...shared,
       tPaper: { value: texture },
@@ -88,13 +94,14 @@ export function createNotes(ctx) {
       uOrigin: { value: new Vector2(...pattern.origin) },
       uShape: { value: new Vector3(aspect, pattern.stretch, pattern.far) },
       uSeed: { value: pattern.seed },
+      uEdge: { value: new Color(variant.flameColor) },
     }
     // 손에 있는 동안은 맨 위에 그린다. 카메라가 낮으면 종이가 땅이나 돌에 묻힌다
     const material = new ShaderMaterial({ uniforms, vertexShader, fragmentShader, side: DoubleSide, depthTest: false })
     const mesh = new Mesh(geometry, material)
     mesh.renderOrder = 10
     scene.add(mesh)
-    return { mesh, material, texture, canvas, uniforms, chars: Array.from(text.trim()).length }
+    return { mesh, material, texture, canvas, uniforms, variant, chars: Array.from(text.trim()).length }
   }
 
   function dispose(note) {
@@ -219,7 +226,7 @@ export function createNotes(ctx) {
       if (note.age < igniteAt) continue
       if (!note.ignited) {
         note.ignited = true
-        ctx.ignite('note', note.to, fuelOf('note', note.chars, params))
+        ctx.ignite('note', note.to, fuelOf('note', note.chars, params), note.variant)
       }
       const progress = (note.age - igniteAt) / burnSecOf('note', note.chars, params)
       if (progress >= 1) {

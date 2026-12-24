@@ -54,11 +54,13 @@ scene.add(smoke.object)
 
 // 물체에 불이 붙는 순간: 연료가 들어가고, 속성표대로 소리와 연기가 나고 불꽃이 반짝인다. 실제로 더한 연료를 돌려준다
 const flare = { level: 0, color: null }
-ctx.ignite = (kind, position, amount) => {
-  const sfx = params.burnables[kind].sound
-  if (sfx) sound[sfx]()
-  smoke.burst(kind, position)
-  flareHit(flare, kind, params)
+// variant는 쪽지의 변주다. 있으면 색, 연기, 소리를 거기서 읽는다
+ctx.ignite = (kind, position, amount, variant) => {
+  const burnable = params.burnables[kind]
+  const look = variant ?? burnable
+  if (burnable.sound) sound[burnable.sound](variant?.sound)
+  smoke.burst(look.smoke, position)
+  flareHit(flare, burnable.flare, look.flameColor)
   return addFuel(fire, amount, params)
 }
 addEventListener('pointerdown', () => sound.start(), { once: true, capture: true }) // 물체를 집은 누름은 위로 올라오지 않는다

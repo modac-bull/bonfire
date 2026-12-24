@@ -34,12 +34,19 @@ export function burnPattern(rand, aspect) {
   return { origin, seed, stretch, far }
 }
 
-// 불이 붙는 순간 flare({ level, color })에 그 종류의 반짝임을 건다. 겹치면 큰 쪽이 남는다
-export function flareHit(flare, kind, p) {
-  const b = entry(kind, p)
-  if (b.flare < flare.level) return
-  flare.level = b.flare
-  flare.color = b.flameColor
+// 불이 붙는 순간 flare({ level, color })에 반짝임을 건다. 겹치면 큰 쪽이 남는다
+export function flareHit(flare, level, color) {
+  if (level < flare.level) return
+  flare.level = level
+  flare.color = color
+}
+
+// 쪽지의 변주 번호를 고른다. 바로 앞의 것(last)과는 다르다. 처음이면 last는 -1
+export function pickVariant(rand, count, last) {
+  if (count <= 1) return 0
+  if (last < 0 || last >= count) return Math.floor(rand() * count)
+  const i = Math.floor(rand() * (count - 1))
+  return i >= last ? i + 1 : i
 }
 
 export function flareStep(level, dt, p) {

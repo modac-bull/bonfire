@@ -26,6 +26,8 @@ export function createPanel(ctx, readout) {
   compare.add(params, 'freezeDecay').name('감쇠 멈춤')
   slider(compare, 'dropRadius', '불 위로 보는 거리')
   compare.add(params, 'measureDraw').name('그리기 시간 재기')
+  const { variants } = params.burnables.note
+  compare.add(params, 'noteVariant', { 무작위: -1, ...Object.fromEntries(variants.map((v, i) => [v.name, i])) }).name('쪽지 변주')
   compare.add(readout, 'drawMs').name('그리기 시간(ms)').decimals(2).listen().disable()
   compare.add({ run: () => ctx.resetSave() }, 'run').name('저장 지우고 새로 시작')
 
@@ -61,6 +63,13 @@ export function createPanel(ctx, readout) {
   light.add(params, 'shadows').name('그림자')
   slider(light, 'fpsIdle', '쉴 때 초당 프레임')
   light.add(readout, 'mode').name('그리기 상태').listen().disable()
+
+  const variantFolder = gui.addFolder('쪽지 변주').close()
+  for (const v of variants) {
+    variantFolder.addColor(v, 'flameColor').name(`${v.name} 불꽃`)
+    variantFolder.addColor(v.smoke, 'color').name(`${v.name} 연기`)
+    variantFolder.add(v.smoke, 'amount', 0, 2, 0.05).name(`${v.name} 연기 양`)
+  }
 
   slider(gui.addFolder('소리'), 'volume', '음량')
 

@@ -32,16 +32,22 @@ export const params = {
       burnSec: 3,
       burnSecPerChar: 0.03,
       burnSecMax: 12,
-      flameColor: '#ffe2a8',
       flare: 1.0,
-      smoke: { amount: 1.0, color: '#d8d4cc' },
       sound: 'whoosh',
       ash: 0,
+      // 변주. 쪽지마다 하나가 무작위로 정해진다(M3). 불꽃 색, 연기, '화르륵' 소리의 높낮이(Hz)와 길이(초)
+      variants: [
+        { name: '노란빛', flameColor: '#ffc94a', smoke: { amount: 1.0, color: '#d8d4cc' }, sound: { from: 400, to: 1800, sec: 0.7 } },
+        { name: '푸른빛', flameColor: '#2f7bff', smoke: { amount: 0.6, color: '#b8c4d0' }, sound: { from: 600, to: 2600, sec: 0.6 } },
+        { name: '초록빛', flameColor: '#35c95a', smoke: { amount: 0.8, color: '#c4ccb8' }, sound: { from: 350, to: 1500, sec: 0.8 } },
+        { name: '보랏빛', flameColor: '#9a4dff', smoke: { amount: 0.7, color: '#c8bcd0' }, sound: { from: 500, to: 2200, sec: 0.7 } },
+        { name: '붉은빛', flameColor: '#ff3a2a', smoke: { amount: 1.4, color: '#a09a94' }, sound: { from: 250, to: 1100, sec: 1.0 } },
+      ],
     },
   },
   flareSec: 0.8, // 반짝임이 잦아드는 시간
   flareLight: 0.35, // 반짝임이 불빛을 밝히는 정도
-  flareTint: 0.7, // 반짝임이 불꽃의 겉 색을 물체의 색으로 물들이는 정도
+  flareTint: 0.9, // 반짝임이 불꽃의 색을 물체의 색으로 물들이는 정도
 
   // 장작 더미. 남은 나무가 화력을 따른다
   pileSpread: 0.5, // 오래된 장작이 얼마나 먼저 타는가. 1이면 모두 같이 탄다
@@ -172,6 +178,7 @@ export const params = {
   },
 
   // 쪽지
+  noteVariant: -1, // 변주 고정(조절 패널용). -1이면 무작위
   noteMaxChars: 300,
   noteWidth: 0.3,
   noteHeight: 0.38,

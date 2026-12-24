@@ -59,9 +59,8 @@ export function createSmoke(ctx) {
   object.frustumCulled = false
   object.renderOrder = 1 // 불꽃 뒤에 그려, 불꽃 앞을 지나는 연기가 불꽃을 살짝 가린다
 
-  // kind의 연기가 origin에서 한꺼번에 피어오른다
-  function burst(kind, origin) {
-    const smoke = params.burnables[kind].smoke
+  // 연기({ amount, color })가 origin에서 한꺼번에 피어오른다
+  function burst(smoke, origin) {
     const count = Math.round(smoke.amount * params.smokePerUnit * params.smokeAmount)
     tint.set(smoke.color)
     const [slow, fast] = params.smokeRise

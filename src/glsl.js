@@ -25,7 +25,12 @@ export function updateShared(frame) {
   shared.uCore.value.set(params.colorCore)
   shared.uOuter.value.set(params.colorOuter)
   // 방금 불이 붙은 물체의 색으로 잠깐 물든다
-  if (frame.flare.color) shared.uOuter.value.lerp(tint.set(frame.flare.color), Math.min(1, frame.flare.level * params.flareTint))
+  // 속 색도 함께 물들인다. 겉 색만 섞으면 푸른빛이 주황과 섞여 분홍으로 보인다
+  if (frame.flare.color) {
+    const mix = Math.min(1, frame.flare.level * params.flareTint)
+    shared.uOuter.value.lerp(tint.set(frame.flare.color), mix)
+    shared.uCore.value.lerp(tint, mix)
+  }
   shared.uBrightness.value = params.brightness
   shared.uFlame.value = frame.flame
   shared.uHeight.value = frame.height

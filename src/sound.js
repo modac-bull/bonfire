@@ -105,8 +105,8 @@ export function createSound(params) {
     boostUntil = now + 1.5
   }
 
-  // 쪽지에 불이 붙을 때: 0.7초 동안 화르륵
-  function whoosh() {
+  // 쪽지에 불이 붙을 때: 화르륵. 높낮이(Hz)와 길이(초)는 쪽지의 변주가 정한다
+  function whoosh({ from = 400, to = 1800, sec = 0.7 } = {}) {
     const { audio, gains } = sound
     if (!audio) return
     const now = audio.currentTime
@@ -115,16 +115,16 @@ export function createSound(params) {
     const filter = audio.createBiquadFilter()
     filter.type = 'bandpass'
     filter.Q.value = 0.8
-    filter.frequency.setValueAtTime(400, now)
-    filter.frequency.exponentialRampToValueAtTime(1800, now + 0.7)
+    filter.frequency.setValueAtTime(from, now)
+    filter.frequency.exponentialRampToValueAtTime(to, now + sec)
     const env = gain(audio, 0, gains.master)
     env.gain.setValueAtTime(0.001, now)
     env.gain.exponentialRampToValueAtTime(0.4, now + 0.12)
-    env.gain.exponentialRampToValueAtTime(0.001, now + 0.7)
+    env.gain.exponentialRampToValueAtTime(0.001, now + sec)
     source.connect(filter)
     filter.connect(env)
     source.start(now)
-    source.stop(now + 0.75)
+    source.stop(now + sec + 0.05)
   }
 
   return sound
