@@ -41,7 +41,8 @@ button:hover {
   background: rgba(40, 30, 24, 0.7);
 }
 
-#note-dialog {
+#note-dialog,
+#records-dialog {
   width: min(420px, 86vw);
   padding: 18px;
   color: #e9dccb;
@@ -50,7 +51,8 @@ button:hover {
   border-radius: 14px;
 }
 
-#note-dialog::backdrop {
+#note-dialog::backdrop,
+#records-dialog::backdrop {
   background: rgba(0, 0, 0, 0.35);
 }
 
@@ -85,4 +87,70 @@ button:hover {
   font: 13px system-ui, sans-serif;
   color: rgba(233, 220, 203, 0.75);
   cursor: pointer;
+}
+
+/* 기록 목록. 창 자신에는 여백을 두지 않는다: 창 자신이 눌리면 바깥을 누른 것이다 */
+#records-dialog {
+  padding: 0;
+  font: 14px/1.5 system-ui, sans-serif;
+}
+
+.records-box {
+  padding: 18px;
+}
+
+#records-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+#records-dialog h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+#records-list {
+  max-height: 60vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+#records-list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  align-items: end;
+  padding: 12px 0;
+  border-top: 1px solid rgba(233, 220, 203, 0.14);
+}
+
+#records-list time {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: rgba(233, 220, 203, 0.6);
+}
+
+#records-list p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#records-dialog li button,
+#records-broken button {
+  padding: 5px 11px;
+  font-size: 12px;
+}
+
+#records-note,
+#records-empty,
+#records-broken {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: rgba(233, 220, 203, 0.7);
 }

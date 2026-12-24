@@ -21,6 +21,7 @@ import { SAVE_KEY, decode, elapsedSec, encode } from './save.js'
 import { ASH_KEY, decodeAsh } from './records.js'
 import { createAsh } from './ash.js'
 import { createStore } from './store.js'
+import { wireRecordList } from './recordlist.js'
 
 const canvas = document.querySelector('#scene')
 const renderer = new WebGLRenderer({ canvas, antialias: true, outputBufferType: HalfFloatType })
@@ -154,6 +155,8 @@ const clock = { time: 0, last: 0 } // time: 화면 움직임용 누적 시간(�
 const readout = { power: 0, drawMs: 0, mode: '' }
 let blow = 0 // 입김 세기 0~1
 let wasBlowing = false
+
+ctx.openRecords = wireRecordList(ctx, () => input.cancel()).open
 
 const gui = createPanel(ctx, readout)
 

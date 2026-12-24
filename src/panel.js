@@ -31,6 +31,30 @@ export function createPanel(ctx, readout) {
   compare.add(params, 'ashPreview', -1, 400, 1).name('재의 양(확인용, -1은 실제)')
   compare.add(readout, 'drawMs').name('그리기 시간(ms)').decimals(2).listen().disable()
   compare.add({ run: () => ctx.resetSave() }, 'run').name('저장 지우고 새로 시작')
+  // 되돌릴 수 없어 두 번 눌러야 지운다. 3초 안에 다시 누르지 않으면 물린다
+  let armed = 0
+  const wipe = compare
+    .add(
+      {
+        run() {
+          clearTimeout(armed)
+          if (armed) {
+            armed = 0
+            ctx.records.clearAll()
+            ctx.ash.clear()
+            wipe.name('재와 기록 지우기')
+            return
+          }
+          wipe.name('정말 지우기')
+          armed = setTimeout(() => {
+            armed = 0
+            wipe.name('재와 기록 지우기')
+          }, 3000)
+        },
+      },
+      'run',
+    )
+    .name('재와 기록 지우기')
 
   const powerFolder = gui.addFolder('화력')
   slider(powerFolder, 'halfLifeMin', '감쇠 반감기(분)')

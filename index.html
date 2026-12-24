@@ -23,6 +23,18 @@
         </div>
       </form>
     </dialog>
+    <dialog id="records-dialog" aria-labelledby="records-title">
+      <div class="records-box">
+        <header>
+          <h2 id="records-title">태운 것</h2>
+          <button id="records-close" type="button">닫기</button>
+        </header>
+        <p id="records-note" hidden>저장 공간이 없어 새 기록을 이 기기에 남기지 못했어요.</p>
+        <ol id="records-list"></ol>
+        <p id="records-empty" hidden>남은 기록이 없어요.</p>
+        <p id="records-broken" hidden>읽지 못한 예전 기록이 있어요. <button type="button">지우기</button></p>
+      </div>
+    </dialog>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
