@@ -31,6 +31,7 @@ export function createPressTracker(p) {
 // 글자가 아니라 키 위치로 판정한다. 자판이 한글 상태여도 듣는다
 const KEYS = {
   KeyH: 'toggle-ui',
+  KeyP: 'toggle-panel', // 조절 패널. 처음에는 숨겨져 있다
 }
 
 export function keyAction(e, typing) {
@@ -145,6 +146,7 @@ export function attachInput(ctx, tracker) {
     const typing = !!el?.closest?.('input, textarea, select, [contenteditable]') || !!document.querySelector('dialog[open]')
     const action = keyAction(e, typing)
     if (action === 'toggle-ui') document.body.classList.toggle('ui-hidden')
+    if (action === 'toggle-panel') ctx.gui.show(ctx.gui._hidden)
   })
 
   return { dragging: () => drag.state !== 'idle', cancel }

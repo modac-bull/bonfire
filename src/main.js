@@ -170,7 +170,8 @@ document.querySelector('#btn-help').addEventListener('click', () => {
 document.querySelector('#help-close').addEventListener('click', () => help.close())
 help.addEventListener('click', (e) => e.target === help && help.close()) // 창 바깥
 
-const gui = createPanel(ctx, readout)
+const gui = (ctx.gui = createPanel(ctx, readout))
+gui.hide() // 만드는 사람의 도구다. P 키로 여닫는다
 
 const px = new Uint8Array(4)
 let acc = 0

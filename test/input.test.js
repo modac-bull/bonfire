@@ -73,3 +73,9 @@ test('글자를 치는 중이거나 보조 키와 함께 누르면 듣지 않는
   assert.equal(keyAction({ code: 'KeyH', altKey: true }, false), null)
   assert.equal(keyAction({ code: 'KeyH', repeat: true }, false), null)
 })
+
+test('P 키는 조절 패널을 여닫는다', () => {
+  assert.equal(keyAction({ code: 'KeyP' }, false), 'toggle-panel')
+  assert.equal(keyAction({ code: 'KeyP', key: 'ㅔ' }, false), 'toggle-panel')
+  assert.equal(keyAction({ code: 'KeyP' }, true), null)
+})
