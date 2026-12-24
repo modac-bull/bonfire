@@ -1,8 +1,7 @@
 // 조절할 수 있는 수치와 선택 전부. 다른 파일에 숫자를 흩어 두지 않는다.
 // 값의 뜻은 docs/superpowers/specs/2026-12-23-m0-fire-prototype-design.md
 export const params = {
-  // 비교
-  style: 'particles', // 'particles' | 'shader' | 'volume'
+  // 확인
   freezeDecay: false,
   measureDraw: false,
 
@@ -32,7 +31,7 @@ export const params = {
   radiusAtEmber: 0.6,
   opacityFullAt: 0.06,
 
-  // 불꽃, 세 방식 공통 (flameSize와 bands 말고는 시작값)
+  // 불꽃
   flameSize: 1.0,
   colorCore: '#ffb347',
   colorOuter: '#ff3d0c',
@@ -40,15 +39,10 @@ export const params = {
   sway: 0.5,
   swaySpeed: 1.0,
   sparkRate: 14, // 불꽃 양 1일 때 초당 태어나는 불티 수
-  bands: 0, // 색 띠. 2 이상이면 그 수만큼 단계로 끊는다
 
-  // 방식별 (particleCount와 volumeSteps 말고는 시작값)
+  // 파티클
   particleCount: 800,
   particleSize: 0.16,
-  shaderNoiseScale: 2.2,
-  shaderErosion: 0.55,
-  volumeSteps: 48,
-  volumeDensity: 1.6,
 
   // 빛과 화면 (시작값)
   lightIntensity: 12,
@@ -108,13 +102,8 @@ export const ranges = {
   sway: [0, 1, 0.01],
   swaySpeed: [0.1, 3, 0.01],
   sparkRate: [0, 60, 1],
-  bands: [0, 8, 1],
   particleCount: [200, 3000, 10],
   particleSize: [0.03, 0.5, 0.005],
-  shaderNoiseScale: [0.5, 6, 0.05],
-  shaderErosion: [0, 1, 0.01],
-  volumeSteps: [16, 96, 1],
-  volumeDensity: [0.2, 6, 0.05],
   lightIntensity: [0, 40, 0.1],
   emberGlow: [0, 6, 0.05],
   exposure: [0.2, 3, 0.01],

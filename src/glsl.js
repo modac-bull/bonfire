@@ -9,7 +9,6 @@ export const shared = {
   uCore: { value: new Color() },
   uOuter: { value: new Color() },
   uBrightness: { value: 1 },
-  uBands: { value: 0 },
   uFlame: { value: 0 },
   uHeight: { value: 0 },
   uRadius: { value: 0 },
@@ -24,7 +23,6 @@ export function updateShared(frame) {
   shared.uCore.value.set(params.colorCore)
   shared.uOuter.value.set(params.colorOuter)
   shared.uBrightness.value = params.brightness
-  shared.uBands.value = params.bands
   shared.uFlame.value = frame.flame
   shared.uHeight.value = frame.height
   shared.uRadius.value = frame.radius
@@ -62,11 +60,9 @@ export const FIRE_GLSL = /* glsl */ `
 uniform vec3 uCore;
 uniform vec3 uOuter;
 uniform float uBrightness;
-uniform float uBands;
 // 온도 t(0..1)를 불꽃 색으로 바꾼다. 0은 검정, 1은 흰빛에 가까운 색. 선형 밝기 값이다
 vec3 fireRamp(float t) {
   t = clamp(t, 0.0, 1.0);
-  if (uBands >= 2.0) t = ceil(t * uBands) / uBands;
   vec3 c = uOuter * smoothstep(0.0, 0.3, t);
   c = mix(c, uCore, smoothstep(0.25, 0.7, t));
   c = mix(c, vec3(1.0, 0.95, 0.85), smoothstep(0.7, 1.0, t) * 0.7);

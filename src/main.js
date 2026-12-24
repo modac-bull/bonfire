@@ -6,8 +6,6 @@ import { createScene } from './scene.js'
 import { createNoiseTexture } from './noise.js'
 import { shared, updateShared } from './glsl.js'
 import { create as createParticles } from './flames/particles.js'
-import { create as createShaderFlame } from './flames/shader.js'
-import { create as createVolume } from './flames/volume.js'
 import { createSparks } from './sparks.js'
 import { createSound } from './sound.js'
 import { attachInput, createPressTracker } from './input.js'
@@ -39,8 +37,8 @@ const fire = createFire(params)
 shared.uNoise.value = createNoiseTexture()
 const ctx = { renderer, scene, camera, controls, params, fire, shared }
 const world = (ctx.world = createScene(ctx))
-const styles = { particles: createParticles(ctx), shader: createShaderFlame(ctx), volume: createVolume(ctx) }
-for (const name in styles) scene.add(styles[name].object)
+const flames = createParticles(ctx)
+scene.add(flames.object)
 const sparks = (ctx.sparks = createSparks(ctx))
 scene.add(sparks.object)
 const sound = (ctx.sound = createSound(params))
@@ -110,15 +108,13 @@ function tick(dtReal) {
   sparks.update(frame)
   logs.update(frame)
   notes.update(frame)
-  for (const name in styles) styles[name].object.visible = name === params.style && frame.opacity > 0
-  const active = styles[params.style]
-  active.update(frame)
+  flames.object.visible = frame.opacity > 0
+  flames.update(frame)
   sound.update(frame)
   controls.enabled = !blowing
   controls.update()
   renderer.toneMappingExposure = params.exposure
   const t0 = performance.now()
-  if (active.object.visible) active.prepass?.(renderer, scene, camera)
   renderer.render(scene, camera)
   measureDraw(t0)
   readout.power = fire.power
@@ -130,4 +126,4 @@ renderer.setAnimationLoop((ms) => {
   tick(dtReal)
 })
 
-if (import.meta.env.DEV) window.__bonfire = { params, fire, clock, readout, renderer, scene, camera, controls, styles, world, sparks, sound, tracker, logs, notes, gui, step: tick }
+if (import.meta.env.DEV) window.__bonfire = { params, fire, clock, readout, renderer, scene, camera, controls, flames, world, sparks, sound, tracker, logs, notes, gui, step: tick }

@@ -57,12 +57,9 @@ test('입김이 시작되기 전에 떼면 누르기가 사라진다', () => {
   assert.equal(tr.state, 'idle')
 })
 
-test('숫자 키는 불 표현을, H는 버튼과 패널 숨기기를 가리킨다', () => {
-  assert.equal(keyAction({ code: 'Digit1' }, false), 'particles')
-  assert.equal(keyAction({ code: 'Digit2' }, false), 'shader')
-  assert.equal(keyAction({ code: 'Digit3' }, false), 'volume')
+test('H는 버튼과 패널 숨기기를 가리키고, 숫자 키는 아무 동작도 하지 않는다', () => {
   assert.equal(keyAction({ code: 'KeyH' }, false), 'toggle-ui')
-  assert.equal(keyAction({ code: 'KeyA' }, false), null)
+  for (const code of ['Digit1', 'Digit2', 'Digit3', 'Numpad1', 'Numpad2', 'Numpad3', 'KeyA']) assert.equal(keyAction({ code }, false), null)
 })
 
 test('자판이 한글 상태여도 키 위치로 판정한다', () => {
@@ -70,8 +67,8 @@ test('자판이 한글 상태여도 키 위치로 판정한다', () => {
 })
 
 test('글자를 치는 중이거나 보조 키와 함께 누르면 듣지 않는다', () => {
-  assert.equal(keyAction({ code: 'Digit1' }, true), null)
-  assert.equal(keyAction({ code: 'Digit1', metaKey: true }, false), null)
+  assert.equal(keyAction({ code: 'KeyH' }, true), null)
+  assert.equal(keyAction({ code: 'KeyH', metaKey: true }, false), null)
   assert.equal(keyAction({ code: 'KeyH', ctrlKey: true }, false), null)
   assert.equal(keyAction({ code: 'KeyH', altKey: true }, false), null)
   assert.equal(keyAction({ code: 'KeyH', repeat: true }, false), null)

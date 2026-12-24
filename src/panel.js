@@ -9,8 +9,7 @@ export function createPanel(ctx, readout) {
   const slider = (folder, key, label) => folder.add(params, key, ...ranges[key]).name(label)
   const preset = (folder, label, value) => folder.add({ run: () => setPower(fire, value(), params) }, 'run').name(label)
 
-  const compare = gui.addFolder('비교')
-  compare.add(params, 'style', { 파티클: 'particles', '셰이더 불꽃': 'shader', '볼륨 렌더링': 'volume' }).name('불 표현').listen()
+  const compare = gui.addFolder('확인')
   compare
     .add(readout, 'power', 0, params.maxPower, 0.01)
     .name('화력')
@@ -40,15 +39,10 @@ export function createPanel(ctx, readout) {
   slider(flame, 'sway', '흔들림')
   slider(flame, 'swaySpeed', '흔들림 속도')
   slider(flame, 'sparkRate', '불티 양')
-  slider(flame, 'bands', '색 띠')
 
-  const style = gui.addFolder('방식별')
-  slider(style, 'particleCount', '파티클: 조각 수')
-  slider(style, 'particleSize', '파티클: 조각 크기')
-  slider(style, 'shaderNoiseScale', '셰이더 불꽃: 무늬 크기')
-  slider(style, 'shaderErosion', '셰이더 불꽃: 깎이는 정도')
-  slider(style, 'volumeSteps', '볼륨: 걸음 수')
-  slider(style, 'volumeDensity', '볼륨: 밀도')
+  const particle = gui.addFolder('파티클')
+  slider(particle, 'particleCount', '조각 수')
+  slider(particle, 'particleSize', '조각 크기')
 
   const light = gui.addFolder('빛과 화면')
   slider(light, 'lightIntensity', '불빛 세기')

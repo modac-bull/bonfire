@@ -28,12 +28,6 @@ export function createPressTracker(p) {
 
 // 글자가 아니라 키 위치로 판정한다. 자판이 한글 상태여도 듣는다
 const KEYS = {
-  Digit1: 'particles',
-  Digit2: 'shader',
-  Digit3: 'volume',
-  Numpad1: 'particles',
-  Numpad2: 'shader',
-  Numpad3: 'volume',
   KeyH: 'toggle-ui',
 }
 
@@ -71,6 +65,5 @@ export function attachInput(ctx, tracker) {
     const typing = !!el?.closest?.('input, textarea, select, [contenteditable]') || !!document.querySelector('dialog[open]')
     const action = keyAction(e, typing)
     if (action === 'toggle-ui') document.body.classList.toggle('ui-hidden')
-    else if (action) params.style = action
   })
 }
