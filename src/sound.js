@@ -1,3 +1,22 @@
+const smooth = (lo, hi, x) => {
+  const t = Math.min(1, Math.max(0, (x - lo) / (hi - lo)))
+  return t * t * (3 - 2 * t)
+}
+
+// 타는 소리의 겹마다 음량. 순수 함수다. 타닥 소리가 중심이고 바탕 소리는 낮고 작다.
+// 화력이 오르면 드문 겹 위에 보통 겹, 잦은 겹이 차례로 올라온다. boost는 장작을 얹은 직후 1
+export function soundMix(flame, boost, p) {
+  const f = Math.min(flame, 1.5)
+  const rate = p.soundCrackleRate * (0.3 + f)
+  return {
+    bed: p.soundBed * (0.02 + 0.05 * f),
+    bedHz: 120 + 160 * Math.min(f, 1), // 이보다 높으면 물 흐르는 소리가 된다
+    sparse: p.soundCrackle * 0.6,
+    mid: p.soundCrackle * 0.5 * smooth(0.3, 0.9, rate),
+    dense: p.soundCrackle * (0.45 * smooth(0.8, 1.6, rate) + 0.5 * boost),
+  }
+}
+
 // 합성 소리. 소리 파일은 없다. 반복 재생하는 버퍼가 소리를 잇고 update는 음량과 필터만 고친다
 export function createSound(params) {
   const sound = { audio: null, gains: null, start, update, thud, whoosh }
@@ -16,11 +35,19 @@ export function createSound(params) {
   function crackleBuffer(audio, sec, perSec) {
     const buffer = audio.createBuffer(1, Math.floor(audio.sampleRate * sec), audio.sampleRate)
     const data = buffer.getChannelData(0)
+    const room = Math.floor(audio.sampleRate * 0.03)
     for (let n = 0; n < sec * perSec; n++) {
-      const at = Math.floor(Math.random() * (data.length - 600))
-      const len = Math.floor(audio.sampleRate * (0.002 + Math.random() * 0.008))
-      const amp = 0.3 + Math.random() * 0.7
-      for (let i = 0; i < len; i++) data[at + i] += (Math.random() * 2 - 1) * amp * Math.exp((-5 * i) / len)
+      // 소리마다 길이, 크기, 밝기가 다르다. 작은 것이 많고, 25개에 하나쯤은 길고 큰 '딱' 소리다
+      const snap = Math.random() < 0.04
+      const at = Math.floor(Math.random() * (data.length - room))
+      const len = Math.floor(audio.sampleRate * (snap ? 0.008 + Math.random() * 0.012 : 0.001 + Math.random() * 0.005))
+      const amp = snap ? 1 : 0.12 + 0.6 * Math.random() ** 3
+      const bright = snap ? 0.25 + Math.random() * 0.3 : 0.2 + Math.random() * 0.75 // 1에 가까울수록 날카롭다
+      let y = 0
+      for (let i = 0; i < len; i++) {
+        y += bright * (Math.random() * 2 - 1 - y)
+        data[at + i] += y * amp * Math.exp((-6 * i) / len)
+      }
     }
     return buffer
   }
@@ -56,12 +83,15 @@ export function createSound(params) {
 
     const crackleFilter = audio.createBiquadFilter()
     crackleFilter.type = 'highpass'
-    crackleFilter.frequency.value = 900
+    crackleFilter.frequency.value = 500 // 낮은 웅웅거림만 걷어 낸다. '딱' 소리의 몸통은 남긴다
     crackleFilter.connect(master)
-    const crackleA = gain(audio, 0, crackleFilter)
-    const crackleB = gain(audio, 0, crackleFilter)
-    loop(audio, crackleBuffer(audio, 23, 1), crackleA)
-    loop(audio, crackleBuffer(audio, 31, 7), crackleB)
+    // 길이가 서로 다른 세 겹. 겹쳐도 같은 무늬가 되풀이되지 않는다
+    const sparse = gain(audio, 0, crackleFilter)
+    const mid = gain(audio, 0, crackleFilter)
+    const dense = gain(audio, 0, crackleFilter)
+    loop(audio, crackleBuffer(audio, 23, 1.5), sparse)
+    loop(audio, crackleBuffer(audio, 31, 5), mid)
+    loop(audio, crackleBuffer(audio, 37, 14), dense)
 
     const blow = gain(audio, 0, master)
     const blowFilter = audio.createBiquadFilter()
@@ -71,20 +101,20 @@ export function createSound(params) {
     blowFilter.connect(blow)
     loop(audio, noise, blowFilter)
 
-    sound.gains = { master, bed, crackleA, crackleB, blow }
+    sound.gains = { master, bed, sparse, mid, dense, blow }
   }
 
   function update(frame) {
     const { audio, gains } = sound
     if (!audio) return
     const now = audio.currentTime
-    const f = Math.min(frame.flame, 1.5)
-    const boost = now < boostUntil ? 0.5 : 0
+    const mix = soundMix(frame.flame, now < boostUntil ? 1 : 0, params)
     gains.master.gain.setTargetAtTime(params.volume, now, 0.05)
-    gains.bed.gain.setTargetAtTime(0.03 + 0.2 * f, now, 0.3)
-    bedFilter.frequency.setTargetAtTime(250 + 900 * f, now, 0.3)
-    gains.crackleA.gain.setTargetAtTime(0.5 * (1 - 0.5 * Math.min(f, 1)), now, 0.3)
-    gains.crackleB.gain.setTargetAtTime(0.45 * Math.min(f, 1) + boost, now, 0.15)
+    gains.bed.gain.setTargetAtTime(mix.bed, now, 0.3)
+    bedFilter.frequency.setTargetAtTime(mix.bedHz, now, 0.3)
+    gains.sparse.gain.setTargetAtTime(mix.sparse, now, 0.3)
+    gains.mid.gain.setTargetAtTime(mix.mid, now, 0.3)
+    gains.dense.gain.setTargetAtTime(mix.dense, now, 0.15)
     gains.blow.gain.setTargetAtTime(0.35 * frame.blow, now, 0.08)
   }
 

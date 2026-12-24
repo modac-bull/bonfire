@@ -102,7 +102,32 @@ export function createPanel(ctx, readout) {
     variantFolder.add(v.smoke, 'amount', 0, 2, 0.05).name(`${v.name} 연기 양`)
   }
 
-  slider(gui.addFolder('소리'), 'volume', '음량')
+  const soundFolder = gui.addFolder('소리')
+  slider(soundFolder, 'volume', '음량')
+  soundFolder.add(params, 'soundCrackle', 0, 2, 0.05).name('타닥 소리 크기')
+  soundFolder.add(params, 'soundCrackleRate', 0.2, 3, 0.05).name('타닥 소리 잦기')
+  soundFolder.add(params, 'soundBed', 0, 4, 0.05).name('바탕 소리 크기')
+
+  const skyFolder = gui.addFolder('하늘')
+  skyFolder.add(params, 'starCount', 0, 4000, 50).name('별의 수')
+  skyFolder.add(params, 'starBrightness', 0, 4, 0.05).name('별 밝기')
+  skyFolder.add(params, 'starTwinkle', 0, 1, 0.01).name('별 반짝임')
+  skyFolder.add(params, 'starSize', 1, 5, 0.1).name('별 크기')
+  skyFolder.addColor(params, 'skyZenith').name('하늘 꼭대기 색')
+  skyFolder.addColor(params, 'skyHorizon').name('지평선 색')
+  // 지금 보는 방향과 거리는 그대로 두고 높이만 바꾼다
+  skyFolder
+    .add(params, 'startElevationDeg', 2, 60, 1)
+    .name('처음 카메라 높이(도)')
+    .onChange((deg) => {
+      const { camera, controls } = ctx
+      const offset = camera.position.clone().sub(controls.target)
+      const distance = offset.length()
+      const azimuth = Math.atan2(offset.x, offset.z)
+      const e = (deg * Math.PI) / 180
+      camera.position.set(Math.sin(azimuth) * Math.cos(e), Math.sin(e), Math.cos(azimuth) * Math.cos(e)).multiplyScalar(distance).add(controls.target)
+      controls.update()
+    })
 
   const copy = gui
     .add(

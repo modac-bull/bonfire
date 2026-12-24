@@ -22,6 +22,7 @@ import { ASH_KEY, decodeAsh } from './records.js'
 import { createAsh } from './ash.js'
 import { createStore } from './store.js'
 import { wireRecordList } from './recordlist.js'
+import { createStars } from './stars.js'
 
 const canvas = document.querySelector('#scene')
 const renderer = new WebGLRenderer({ canvas, antialias: true, outputBufferType: HalfFloatType })
@@ -82,6 +83,8 @@ ctx.ash = {
 }
 const ash = createAsh(ctx)
 scene.add(ash.object)
+const stars = createStars(ctx)
+scene.add(stars.object)
 
 // 물체에 불이 붙는 순간: 연료가 들어가고, 속성표대로 소리와 연기가 나고 불꽃이 반짝인다. 실제로 더한 연료를 돌려준다
 const flare = { level: 0, color: null }
@@ -214,6 +217,7 @@ function tick(dtReal) {
   world.update(frame)
   sparks.update(frame)
   smoke.update(frame)
+  stars.update(frame)
   ash.update(frame, ctx.ash.amount())
   logs.update(frame)
   notes.update(frame)
@@ -245,4 +249,4 @@ renderer.setAnimationLoop((ms) => {
   tick(dtReal)
 })
 
-if (import.meta.env.DEV) window.__bonfire = { params, fire, clock, readout, renderer, scene, camera, controls, flames, world, sparks, smoke, flare, sound, ash: { ...ash, ...ctx.ash }, records: ctx.records, tracker, input, woodpile, logs, notes, gui, step: tick, save, stopSaving: () => (saving = false) }
+if (import.meta.env.DEV) window.__bonfire = { params, fire, clock, readout, renderer, scene, camera, controls, flames, world, sparks, smoke, flare, sound, ash: { ...ash, ...ctx.ash }, records: ctx.records, stars, tracker, input, woodpile, logs, notes, gui, step: tick, save, stopSaving: () => (saving = false) }

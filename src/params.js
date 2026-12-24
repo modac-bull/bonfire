@@ -109,6 +109,17 @@ export const params = {
 
   // 소리
   volume: 0.5,
+  soundBed: 1, // 낮게 깔리는 바탕 소리의 크기. 크면 물소리처럼 들린다
+  soundCrackle: 1, // 타닥 소리의 크기
+  soundCrackleRate: 1, // 타닥 소리의 잦기. 화력과 곱해진다
+
+  // 밤하늘. src/stars.js가 읽는다
+  starCount: 1500,
+  starBrightness: 2.4,
+  starTwinkle: 0.25, // 반짝이는 폭(0이면 가만히 있다)
+  starSize: 2.2, // 가장 큰 별의 크기(화소)
+  skyZenith: '#03050a',
+  skyHorizon: '#0a0f1c', // 안개도 이 색이다. 땅이 하늘로 이어진다
 
   // 카메라
   fov: 45,
