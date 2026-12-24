@@ -47,6 +47,9 @@ export const params = {
   sway: 0.5,
   swaySpeed: 1.0,
   sparkRate: 14, // 불꽃 양 1일 때 초당 태어나는 불티 수
+  sparkLife: [1.2, 2.5], // 불티의 수명(초)
+  sparkSize: 0.022,
+  blowSparkRate: 45, // 입김을 불 때 더 태어나는 불티 수(초당)
 
   // 파티클
   particleCount: 800,
@@ -55,6 +58,12 @@ export const params = {
   // 빛과 화면 (시작값)
   lightIntensity: 12,
   emberGlow: 1.5,
+  blowEmberGlow: 1.5, // 입김을 불 때 숯이 더 빛나는 배율
+  skyIntensity: 1.2, // 밤하늘에서 내려오는 옅은 빛
+  emberChunks: 14,
+  emberRadius: 0.22,
+  emberPulse: 0.25, // 숯 조각이 숨 쉬는 폭과 박자(조각마다 이 범위에서 다르다)
+  emberPulseSpeed: [0.5, 1.3],
   exposure: 1.0,
 
   // 소리
@@ -73,6 +82,7 @@ export const params = {
 
   // 길게 누르기
   holdSec: 0.3,
+  blowResponseSec: 0.25, // 입김 세기가 따라오는 시간
   dragSlopPx: 6,
   pickY: 0.18, // 숯 더미를 감싼 판정용 공의 높이와 반지름 (시작값)
   pickRadius: 0.42,
@@ -122,6 +132,26 @@ export const params = {
   noteShowSec: 1.0,
   noteFlySec: 1.5,
   noteIgniteDelaySec: 0.4,
+  notePaper: '#efe6d2',
+  noteInk: '#2a2420',
+  noteLit: [0.35, 0.45], // 종이 밝기: 어두울 때, 불꽃이 더하는 만큼
+
+  // 돌. src/stones.js가 읽는다
+  stone: {
+    shapes: 5,
+    lump: 0.22, // 울퉁불퉁한 정도
+    ring: 0.6,
+    ringJitter: 0.06,
+    size: [0.08, 0.2],
+    gap: [0.85, 1.25], // 두 돌 크기 합에 곱하는 간격
+    height: [0.55, 0.85],
+    width: [0.7, 1.1],
+    tilt: 0.35,
+    strays: 4, // 흩어진 작은 돌
+    straySize: [0.04, 0.07],
+    strayRing: [0.75, 0.9],
+    colors: ['#3a3632', '#45403a', '#2f2c2a'],
+  },
 
   // 한도
   maxPixelRatio: 2,

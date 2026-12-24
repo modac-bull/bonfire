@@ -1,4 +1,4 @@
-import { CanvasTexture, DoubleSide, Mesh, Object3D, PlaneGeometry, Quaternion, SRGBColorSpace, ShaderMaterial, Vector3 } from 'three'
+import { CanvasTexture, DoubleSide, Mesh, Object3D, PlaneGeometry, Quaternion, SRGBColorSpace, ShaderMaterial, Vector2, Vector3 } from 'three'
 import { addFuel, noteBurnSec, noteFuel } from './firepower.js'
 import { COMMON_GLSL, FIRE_GLSL, shared } from './glsl.js'
 import { layoutNote, NOTE_BOX } from './notetext.js'
@@ -22,25 +22,26 @@ ${COMMON_GLSL}
 ${FIRE_GLSL}
 uniform sampler2D tPaper;
 uniform float uBurn; // 0 온전, 1 전부 탐
+uniform vec2 uLit; // 어두울 때 밝기, 불꽃이 더하는 밝기
 varying vec2 vUv;
 void main() {
   // 타는 선은 아래에서 위로 오르고 울퉁불퉁하다
   float line = uBurn * 1.25 - 0.12 + (fbm(vec3(vUv * 6.0, 1.7)) - 0.5) * 0.18;
   float d = vUv.y - line;
   if (d < 0.0) discard;
-  vec3 color = texture(tPaper, vUv).rgb * (0.35 + 0.45 * min(uFlame, 1.0));
+  vec3 color = texture(tPaper, vUv).rgb * (uLit.x + uLit.y * min(uFlame, 1.0));
   color *= mix(0.04, 1.0, smoothstep(0.02, 0.13, d)); // 그을린 띠
   if (d < 0.02) color = fireRamp(0.8);               // 타는 선
   gl_FragColor = vec4(color, 1.0);
 }
 `
 
-function drawPaper(text) {
+function drawPaper(text, params) {
   const canvas = document.createElement('canvas')
   canvas.width = CANVAS_W
   canvas.height = CANVAS_H
   const g = canvas.getContext('2d')
-  g.fillStyle = '#efe6d2'
+  g.fillStyle = params.notePaper
   g.fillRect(0, 0, CANVAS_W, CANVAS_H)
   const measure = (s, size) => {
     g.font = `${size}px ${FONT}`
@@ -48,7 +49,7 @@ function drawPaper(text) {
   }
   const { fontSize, lineHeight, lines } = layoutNote(text, measure, NOTE_BOX)
   g.font = `${fontSize}px ${FONT}`
-  g.fillStyle = '#2a2420'
+  g.fillStyle = params.noteInk
   g.textBaseline = 'top'
   lines.forEach((line, i) => g.fillText(line, MARGIN, MARGIN + i * lineHeight + (lineHeight - fontSize) / 2))
   return canvas
@@ -62,10 +63,10 @@ export function createNotes(ctx) {
   const helper = new Object3D()
 
   function burn(text) {
-    const canvas = drawPaper(text)
+    const canvas = drawPaper(text, params)
     const texture = new CanvasTexture(canvas)
     texture.colorSpace = SRGBColorSpace
-    const uniforms = { ...shared, tPaper: { value: texture }, uBurn: { value: 0 } }
+    const uniforms = { ...shared, tPaper: { value: texture }, uBurn: { value: 0 }, uLit: { value: new Vector2(...params.noteLit) } }
     const material = new ShaderMaterial({ uniforms, vertexShader, fragmentShader, side: DoubleSide })
     const mesh = new Mesh(geometry, material)
     scene.add(mesh)

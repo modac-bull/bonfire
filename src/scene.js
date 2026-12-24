@@ -2,9 +2,7 @@ import {
   CanvasTexture,
   CircleGeometry,
   Color,
-  DodecahedronGeometry,
   Fog,
-  Group,
   HemisphereLight,
   IcosahedronGeometry,
   Mesh,
@@ -14,6 +12,7 @@ import {
   SRGBColorSpace,
 } from 'three'
 import { mulberry32 } from './rand.js'
+import { createStones } from './stones.js'
 
 // 숯의 빛나는 금. 검은 바탕에 밝은 금을 긋는다
 function createCrackTexture(rand) {
@@ -75,7 +74,7 @@ const EMBER_LIGHT = new Color(0xff3a10)
 const BLAZE_LIGHT = new Color(0xff8a3a)
 
 export function createScene(ctx) {
-  const { scene } = ctx
+  const { scene, params } = ctx
   const rand = mulberry32(20261223)
   scene.background = new Color(0x05070d)
   scene.fog = new Fog(0x05070d, 6, 22)
@@ -84,25 +83,11 @@ export function createScene(ctx) {
   ground.rotation.x = -Math.PI / 2
   scene.add(ground)
 
-  const sky = new HemisphereLight(0x27344f, 0x000000, 1.2)
+  const sky = new HemisphereLight(0x27344f, 0x000000, params.skyIntensity)
   sky.name = 'sky'
   scene.add(sky)
 
-  const stones = new Group()
-  stones.name = 'stones'
-  const stoneGeometry = new DodecahedronGeometry(1, 0)
-  const stoneMaterial = new MeshStandardMaterial({ color: 0x3a3632, roughness: 0.95, flatShading: true })
-  for (let i = 0; i < 10; i++) {
-    const angle = (i / 10) * Math.PI * 2 + (rand() - 0.5) * 0.2
-    const ring = 0.62 + (rand() - 0.5) * 0.06
-    const size = 0.11 + rand() * 0.06
-    const stone = new Mesh(stoneGeometry, stoneMaterial)
-    stone.position.set(Math.cos(angle) * ring, size * 0.45, Math.sin(angle) * ring)
-    stone.scale.set(size, size * 0.7, size)
-    stone.rotation.set(rand() * 6.28, rand() * 6.28, rand() * 6.28)
-    stones.add(stone)
-  }
-  scene.add(stones)
+  scene.add(createStones(rand, params))
 
   const emberMaterial = new MeshStandardMaterial({
     color: 0x15100d,
@@ -112,15 +97,20 @@ export function createScene(ctx) {
     emissiveIntensity: 0,
   })
 
+  // 숯 조각. 조각마다 빛의 박자가 다르다
   const chunkGeometry = new IcosahedronGeometry(1, 0)
-  for (let i = 0; i < 7; i++) {
+  const chunks = []
+  for (let i = 0; i < params.emberChunks; i++) {
     const angle = rand() * Math.PI * 2
-    const ring = Math.sqrt(rand()) * 0.2
-    const chunk = new Mesh(chunkGeometry, emberMaterial)
+    const ring = Math.sqrt(rand()) * params.emberRadius
+    const material = emberMaterial.clone()
+    const chunk = new Mesh(chunkGeometry, material)
     chunk.position.set(Math.cos(angle) * ring, 0.03 + rand() * 0.03, Math.sin(angle) * ring)
     chunk.scale.setScalar(0.05 + rand() * 0.04)
     chunk.rotation.set(rand() * 6.28, rand() * 6.28, rand() * 6.28)
     scene.add(chunk)
+    const [slow, fast] = params.emberPulseSpeed
+    chunks.push({ material, speed: slow + (fast - slow) * rand(), phase: rand() * 6.28 })
   }
 
   const light = new PointLight(0xff7a2a, 0, 12, 2)
@@ -130,7 +120,8 @@ export function createScene(ctx) {
   function update(frame) {
     const { time, flame, height, blow, params } = frame
     const glow = params.emberGlow
-    emberMaterial.emissiveIntensity = glow * (0.35 + 0.65 * Math.min(flame, 1)) * (1 + 0.12 * Math.sin(time * 0.9)) + glow * 1.5 * blow
+    emberMaterial.emissiveIntensity = glow * (0.35 + 0.65 * Math.min(flame, 1)) * (1 + 0.12 * Math.sin(time * 0.9)) + glow * params.blowEmberGlow * blow
+    for (const chunk of chunks) chunk.material.emissiveIntensity = emberMaterial.emissiveIntensity * (1 + params.emberPulse * Math.sin(time * chunk.speed + chunk.phase))
 
     const t = time * params.swaySpeed
     const flicker = 1 + params.sway * 0.25 * (Math.sin(t * 11.3) * 0.5 + Math.sin(t * 7.1 + 1.7) * 0.3 + Math.sin(t * 23.7 + 0.4) * 0.2)

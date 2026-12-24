@@ -3,12 +3,13 @@ import { COMMON_GLSL, FIRE_GLSL, shared } from './glsl.js'
 
 const vertexShader = /* glsl */ `
 uniform float uPixelScale;
+uniform float uSize;
 attribute float aLife;
 varying float vLife;
 void main() {
   vLife = aLife;
   vec4 mv = viewMatrix * vec4(position, 1.0);
-  gl_PointSize = aLife > 0.0 ? 0.022 * (0.4 + 0.6 * aLife) * uPixelScale / -mv.z : 0.0;
+  gl_PointSize = aLife > 0.0 ? uSize * (0.4 + 0.6 * aLife) * uPixelScale / -mv.z : 0.0;
   gl_Position = projectionMatrix * mv;
 }
 `
@@ -37,7 +38,7 @@ export function createSparks(ctx) {
   const geometry = new BufferGeometry()
   geometry.setAttribute('position', new BufferAttribute(position, 3))
   geometry.setAttribute('aLife', new BufferAttribute(life, 1))
-  const uniforms = { ...shared, uPixelScale: { value: 1 } }
+  const uniforms = { ...shared, uPixelScale: { value: 1 }, uSize: { value: params.sparkSize } }
   const material = new ShaderMaterial({ uniforms, vertexShader, fragmentShader, transparent: true, depthWrite: false, blending: AdditiveBlending })
   const object = new Points(geometry, material)
   object.frustumCulled = false
@@ -47,13 +48,13 @@ export function createSparks(ctx) {
     next = (next + 1) % max
     position.set([x, y, z], i * 3)
     velocity.set([vx, vy, vz], i * 3)
-    lifeSec[i] = 1.2 + Math.random() * 1.3
+    lifeSec[i] = params.sparkLife[0] + Math.random() * (params.sparkLife[1] - params.sparkLife[0])
     life[i] = 1
   }
 
   function update(frame) {
     const { dt, flame, radius, blow } = frame
-    carry += (params.sparkRate * Math.min(flame, 1.5) + 45 * blow) * dt
+    carry += (params.sparkRate * Math.min(flame, 1.5) + params.blowSparkRate * blow) * dt
     while (carry >= 1) {
       carry -= 1
       const angle = Math.random() * Math.PI * 2

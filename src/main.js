@@ -104,7 +104,7 @@ function tick(dtReal) {
   if (blowing && !wasBlowing) logs.addTwigs()
   wasBlowing = blowing
   advance(fire, dtReal, params, blowing)
-  blow += ((blowing ? 1 : 0) - blow) * (1 - Math.exp(-dt / 0.25))
+  blow += ((blowing ? 1 : 0) - blow) * (1 - Math.exp(-dt / params.blowResponseSec))
   const flame = flameOf(fire, params)
   const frame = { time: clock.time, dt, dtReal, flame, ...flameShape(flame, params), blow, blowing, params }
   updateShared(frame)
