@@ -20,9 +20,9 @@ export const params = {
   // 속성표. 물체 종류마다 타는 모습을 정한다. src/burn.js가 읽는다. 종류를 더할 때 한 줄을 더한다
   // fuel 연료량(글자당 fuelPerChar, 상한 fuelMax), igniteDelaySec 얹힌 뒤 연료가 들어가기까지,
   // burnSec 타는 시간(장작은 화력을 따라 줄어들어 쓰지 않는다), flameColor 불이 붙을 때 불꽃이 물드는 색,
-  // flare 반짝임 세기, smoke 연기 양과 색, sound 반응음, ash 남는 재(M4에서 쓴다)
+  // flare 반짝임 세기, smoke 연기 양과 색, sound 반응음, ash 불이 붙을 때 느는 재의 양
   burnables: {
-    log: { fuel: 0.45, igniteDelaySec: 0, flameColor: null, flare: 0.5, smoke: { amount: 0.5, color: '#8a8580' }, sound: 'thud', ash: 0 },
+    log: { fuel: 0.45, igniteDelaySec: 0, flameColor: null, flare: 0.5, smoke: { amount: 0.5, color: '#8a8580' }, sound: 'thud', ash: 0.5 },
     twig: { fuel: 0, igniteDelaySec: 0, flameColor: null, flare: 0.2, smoke: { amount: 0.2, color: '#8a8580' }, sound: null, ash: 0 }, // 연료는 되살리기가 정한다
     note: {
       fuel: 0.03,
@@ -34,7 +34,7 @@ export const params = {
       burnSecMax: 12,
       flare: 1.0,
       sound: 'whoosh',
-      ash: 0,
+      ash: 1.5,
       // 변주. 쪽지마다 하나가 무작위로 정해진다(M3). 불꽃 색, 연기, '화르륵' 소리의 높낮이(Hz)와 길이(초)
       variants: [
         { name: '노란빛', flameColor: '#ffc94a', smoke: { amount: 1.0, color: '#d8d4cc' }, sound: { from: 400, to: 1800, sec: 0.7 } },
@@ -176,6 +176,14 @@ export const params = {
     glowTo: 0.7,
     vanishFrom: 0.9,
   },
+
+  // 재. src/records.js의 ashShape와 src/ash.js가 읽는다
+  ashScale: 120, // 재의 양이 이만큼이면 상한의 63%까지 자란다
+  ashRadius: [0.16, 0.46], // 둔덕 반지름의 시작과 상한
+  ashMaxHeight: 0.02, // 높이 상한. 숯과 다 탄 장작을 가리지 않게 낮다
+  ashGrowSec: 2, // 늘어난 양을 따라 자라는 시간
+  ashColor: '#6f6a64',
+  ashPreview: -1, // 조절 패널용. 0 이상이면 저장된 양 대신 이 값으로 그린다
 
   // 쪽지
   noteVariant: -1, // 변주 고정(조절 패널용). -1이면 무작위
